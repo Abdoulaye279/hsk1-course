@@ -1397,5 +1397,12 @@ route();
 if(LS('hsk1tok'))setTimeout(()=>syncNow().then(()=>{if(location.hash==='#review')route()}),1500);
 }
 </script>
+<button type="button" id="back" aria-label="Back to the previous page" hidden>← Back</button>
+<style>#back{position:fixed;left:16px;bottom:16px;z-index:50;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;background:var(--red,#c8102e);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}#back:hover{filter:brightness(1.08)}#back:focus-visible{outline:3px solid var(--ink,#222);outline-offset:2px}@media print{#back{display:none}}</style>
+<script>{// pages visited inside the site this session; Back goes to the previous one, or to Lesson 1
+  const b=document.getElementById('back');let d=+sessionStorage.getItem('hsk1d')||0,back=false;
+  const upd=()=>{b.hidden=d<=0&&(location.hash.slice(1)||'lesson-1')==='lesson-1';sessionStorage.setItem('hsk1d',d)};
+  addEventListener('hashchange',()=>{d=back?Math.max(0,d-1):d+1;back=false;upd()});
+  b.onclick=()=>{if(d>0){back=true;history.back()}else location.hash='lesson-1'};upd()}</script>
 </body>
 </html>
