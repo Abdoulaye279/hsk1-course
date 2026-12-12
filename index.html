@@ -62,7 +62,7 @@ nav.les a small{font-weight:400;opacity:.8}
  <fieldset><legend>Audio speed</legend><div class="seg" data-k="rate"><button data-v="0.7">Slow</button><button data-v="0.85">Medium</button><button data-v="1">Normal</button></div></fieldset>
  <span id="inst" style="color:var(--soft);font-size:14px"></span>
 </div></section>
-<nav class="les" aria-label="Lessons"><div class="in scroll" id="nav"></div></nav>
+<nav class="les" aria-label="Lessons"><button type="button" id="back" aria-label="Back to the previous page" hidden>← Back</button><div class="in scroll" id="nav"></div></nav>
 
 <style>
 main{padding-bottom:60px}
@@ -1397,8 +1397,7 @@ route();
 if(LS('hsk1tok'))setTimeout(()=>syncNow().then(()=>{if(location.hash==='#review')route()}),1500);
 }
 </script>
-<button type="button" id="back" aria-label="Back to the previous page" hidden>← Back</button>
-<style>#back{position:fixed;left:16px;bottom:16px;z-index:50;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;background:var(--red,#c8102e);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}#back:hover{filter:brightness(1.08)}#back:focus-visible{outline:3px solid var(--ink,#222);outline-offset:2px}@media print{#back{display:none}}</style>
+<style>nav.les{display:flex;align-items:center}nav.les>.in{flex:1;min-width:0}#back{flex:none;margin-left:max(4vw,16px);min-height:44px;border:0;border-radius:22px;padding:0 16px;font:inherit;font-weight:700;font-size:15px;background:var(--ink,#222);color:var(--bg,#fff);cursor:pointer}#back[hidden]{display:none}#back:not([hidden])+.in{padding-left:10px;margin-left:0}#back:hover{filter:brightness(1.08)}#back:focus-visible{outline:3px solid var(--ink,#222);outline-offset:2px}@media print{#back{display:none}}</style>
 <script>{// pages visited inside the site this session; Back goes to the previous one, or to Lesson 1
   const b=document.getElementById('back');let d=+sessionStorage.getItem('hsk1d')||0,back=false;
   const upd=()=>{b.hidden=d<=0&&(location.hash.slice(1)||'lesson-1')==='lesson-1';sessionStorage.setItem('hsk1d',d)};
