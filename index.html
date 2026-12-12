@@ -136,6 +136,8 @@ h4{font-size:18px;margin:22px 0 6px}
 .cbar{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;align-items:center;margin:8px 0}.cd{display:inline-flex;flex-direction:column;align-items:center;min-height:48px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}.cd .zh{font-size:22px;line-height:1.2}.cd small{color:var(--soft);font-size:12px}.cd:hover{border-color:var(--red)}
 .mwf{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.mwf label{display:grid;gap:4px;font-weight:600;font-size:14px}.mwf .ans{width:200px}
 textarea.ans{resize:vertical;font-family:inherit}
+.how h4{margin:14px 0 4px;color:var(--red)}.how ul{margin:4px 0;padding-left:20px}.how summary{cursor:pointer;font-size:18px}kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:14px;background:var(--bg)}
+.pbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pbar .chip{min-width:44px;font-size:18px}.cd.first{border-color:var(--red)}.cd.more{justify-content:center;color:var(--soft);font-weight:700}
 .note{background:var(--red2);border-radius:14px;padding:12px 16px;margin:12px 0}
 </style>
 
@@ -180,7 +182,7 @@ input.ans{font:inherit;font-size:20px;min-height:48px;padding:6px 12px;border-ra
 footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
 </style>
 
-<footer class="band"><div class="wrap">Content follows HSK Standard Course 1, lessons 1–15. Stroke data: Hanzi Writer and the Make Me a Hanzi project (Arphic Public License). Explanations, examples and exercises are written for this page, not copied from the book. Audio is recorded with a synthetic Mandarin voice, so it works on any device.</div></footer>
+<footer class="band"><div class="wrap">Content follows HSK Standard Course 1, lessons 1–15. Stroke data: Hanzi Writer and the Make Me a Hanzi project (Arphic Public License). Dictionary: CC-CEDICT (CC BY-SA 4.0), ranked with jieba word frequencies (MIT). Explanations, examples and exercises are written for this page, not copied from the book. Audio is recorded with a synthetic Mandarin voice, so it works on any device.</div></footer>
 
 <script src="hw.js"></script>
 <script>
@@ -1058,16 +1060,47 @@ const dictE=()=>{const E=[...allV.map(v=>[v[0],v[1],v[2],1])];if(CIN)for(const c
 let DIC=null;const dic=()=>{if(!DIC||(!DIC.cin&&CIN)){DIC=dictE().map(e=>{const n=pyNum(e[1]);return {e,n,b:n.replace(/[1-5]/g,'')}});DIC.cin=!!CIN}return DIC};
 const SYLT=/(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[aeiouüvāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ:]+(?:ng|n|r)?[1-5]?'?/gi;
 const TOK=/[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüv:'1-5]+$/;
-const cands=tok=>{if(!tok||tok.length<1)return [];const marked=/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(tok),hasT=marked||/[1-5]/.test(tok);const q=marked?pyNum(tok):tok.toLowerCase().replace(/u:|ü/g,'v').replace(/[^a-z1-5]/g,'').replace(/5/g,'');const qb=q.replace(/[1-5]/g,'');
-  return dic().filter(d=>hasT?d.n.startsWith(q):d.b.startsWith(qb)).sort((a,b)=>((hasT?a.n:a.b)===(hasT?q:qb)?0:1)-((hasT?b.n:b.b)===(hasT?q:qb)?0:1)||b.e[3]-a.e[3]||a.e[0].length-b.e[0].length).slice(0,9).map(d=>d.e)};
+let FD=null,FDL=false;const loadFD=cb=>{if(FD){cb&&cb();return}if(FDL)return;FDL=true;fetch('dict.json').then(r=>r.json()).then(a=>{FD={z:a.map(x=>x[0]),k:a.map(x=>x[1]),b:a.map(x=>x[1].replace(/[1-4]/g,'')),e:a.map(x=>x[2])};cb&&cb()}).catch(()=>{FDL=false})};
+const qOf=tok=>{const marked=/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(tok);const hasT=marked||/[1-4]/.test(tok);const q=marked?pyNum(tok):tok.toLowerCase().replace(/u:|ü/g,'v').replace(/[^a-z1-5]/g,'').replace(/5/g,'');return {hasT,q,qb:q.replace(/[1-4]/g,'')}};
+const cands=(tok,max=60)=>{if(!tok)return [];const {hasT,q,qb}=qOf(tok);const seen=new Set(),out=[];const push=e=>{if(!seen.has(e[0])&&out.length<max){seen.add(e[0]);out.push(e)}};
+  const site=dic().filter(d=>hasT?d.n.startsWith(q):d.b.startsWith(qb));site.filter(d=>(hasT?d.n:d.b)===(hasT?q:qb)&&d.e[3]).forEach(d=>push(d.e));
+  if(FD){const K=hasT?FD.k:FD.b,Q=hasT?q:qb;for(let i=0;i<K.length&&out.length<max;i++)if(K[i]===Q)push([FD.z[i],numToMarks(FD.k[i]),FD.e[i],2]);for(let i=0;i<K.length&&out.length<max;i++)if(K[i].startsWith(Q))push([FD.z[i],numToMarks(FD.k[i]),FD.e[i],2])}
+  site.forEach(d=>push(d.e));return out};
 const notesView=()=>{
   const N=store.notes=store.notes||[];let curId=store.ncur&&N.find(n=>n.id===store.ncur)?store.ncur:(N[0]||{}).id;
   app.innerHTML=`<section class="hero" style="padding-bottom:18px"><div class="num">${S('笔','han')}</div><div><h2>${S('笔记','han')}</h2><div class="py">bǐjì</div><div class="en">Class notes: type pinyin, get tone marks and characters</div></div><div class="best">Notes<b>${N.length}</b></div></section>
-  <div class="g" style="margin-top:16px"><b>How to type:</b> write pinyin with tone numbers, like <code>ni3 hao3</code> → <b>nǐ hǎo</b> (use <code>v</code> for ü). Suggestions for characters appear above the text box as you type: tap one to replace the pinyin with the characters.</div>
+  <details class="g how" open><summary><b>How to type: full guide</b></summary>
+   <h4>1. Tones with numbers</h4>
+   <ul><li>Type the syllable, then its tone number: <code>ma1</code> → mā, <code>ma2</code> → má, <code>ma3</code> → mǎ, <code>ma4</code> → mà.</li>
+   <li>Neutral tone: no number, or <code>5</code>: <code>ma</code> / <code>ma5</code> → ma. Example: <code>xie4xie</code> → xièxie.</li>
+   <li>The mark goes on the right vowel by itself (a, then e, then o in "ou", otherwise the last vowel): <code>gui4</code> → guì, <code>liu4</code> → liù, <code>hao3</code> → hǎo.</li>
+   <li>Write the tone of the dictionary form, not the changed one: <code>ni3hao3</code> (said ní hǎo), <code>bu4shi4</code> (said bú shì), <code>yi1ge4</code>.</li></ul>
+   <h4>2. Special letters</h4>
+   <ul><li><b>ü</b>: type <code>v</code> (or <code>u:</code>): <code>nv3</code> → nǚ, <code>lv4</code> → lǜ, <code>nv3er2</code> → nǚér.</li>
+   <li>After j, q, x, y, ü is written u: <code>qu4</code> → qù, <code>xue2</code> → xué, <code>yu3</code> → yǔ (no v needed).</li>
+   <li>Separate syllables that could be read two ways with an apostrophe: <code>xi1'an1</code> → xī'ān (西安), <code>wan3'an1</code> → wǎn'ān.</li>
+   <li>Capital letters work for names: <code>Bei3jing1</code> → Běijīng.</li></ul>
+   <h4>3. Getting characters</h4>
+   <ul><li>While you type, suggestions appear above the box. Tap one, or press <kbd>Tab</kbd> to take the first, to replace the pinyin with characters.</li>
+   <li>Type a whole word for the best results: <code>peng2you</code> → 朋友, <code>dian4ying3</code> → 电影. You can skip the tones (<code>pengyou</code>): you get more choices; adding tones narrows them.</li>
+   <li>If the whole word isn't found, suggestions come syllable by syllable: pick the first character, the rest stays and gets new suggestions.</li>
+   <li>Not the right one? Tap <b>More ›</b> or press <kbd>Page Down</kbd>. <kbd>Esc</kbd> hides the suggestions. Hover a suggestion to see its meaning.</li>
+   <li>Order: this site's words first, then the most common words of the full dictionary (about 83,000 words).</li></ul>
+   <h4>4. Punctuation and editing</h4>
+   <ul><li>Use the buttons under the box for Chinese punctuation: ，。？！、：；“”（）.</li>
+   <li>Untick "Turn tone numbers into tone marks" to keep plain numbers (ni3 hao3).</li>
+   <li>Notes save by themselves after each change. "Copy note" puts the whole note on the clipboard to paste elsewhere. "Read Chinese aloud" reads the characters.</li></ul>
+   <h4>5. Saving words and other devices</h4>
+   <ul><li>Put a new word from class in <b>My words</b> (characters, pinyin with numbers, meaning): it joins My class, the exercises and the Smart review, and appears first in the suggestions.</li>
+   <li>On a phone, use the keyboard's number row for tones. With GitHub sync turned on (Smart review page), your notes follow you between devices.</li>
+   <li>Outside this site, you can add a Chinese keyboard to your computer or phone (on Windows: Settings → Time & language → Language → add Chinese (Simplified), Microsoft Pinyin). It types characters in any app, but without tone marks.</li></ul>
+   <p id="fdst" style="color:var(--soft);margin:8px 0 0">Loading the full dictionary (4 MB, once)…</p>
+  </details>
   <div class="nlay"><aside class="nlist"><button class="btn" id="nnew" style="width:100%">+ New note</button><div id="nl"></div></aside>
   <section class="ned"><input id="nti" class="ans" placeholder="Title" style="width:100%;font-size:18px;font-weight:700" autocomplete="off">
    <div class="cbar" id="cb" aria-live="polite"></div>
    <textarea id="ntx" class="ans" style="width:100%;min-height:320px;font-size:20px;line-height:1.6" placeholder="Start typing: wo3 xue2xi2 han4yu3" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+   <div class="pbar">${'，。？！、：；“”（）'.split('').map(p=>`<button type="button" class="chip zh" data-pu="${p}">${p}</button>`).join('')}</div>
    <div class="row"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="nam" ${store.nam===false?'':'checked'} style="width:22px;height:22px"> Turn tone numbers into tone marks</label></div>
    <div class="row"><button class="btn ghost" id="ncp">Copy note</button><button class="btn ghost" id="nsp">▶ Read Chinese aloud</button><button class="btn ghost" id="ndl">Delete note</button><span id="nst" style="color:var(--soft);align-self:center;font-size:14px"></span></div>
   </section></div>
@@ -1081,12 +1114,19 @@ const notesView=()=>{
   let tm=null;const persist=()=>{const n=cur();if(!n)return;n.title=ti.value;n.body=tx.value;n.t=Date.now();clearTimeout(tm);st.textContent='Saving…';tm=setTimeout(()=>{save();st.textContent='Saved';list()},500)};
   $('#nnew').onclick=()=>{const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),title:'Class '+new Date().toLocaleDateString(),body:''};N.push(n);curId=n.id;store.ncur=n.id;save();load();tx.focus()};
   ti.oninput=persist;
-  const showC=()=>{const c=tx.selectionStart;const before=tx.value.slice(0,c);const m=before.match(TOK);const tok=m?m[0].replace(/^'+/,''):'';let cs=tok?cands(tok):[],use=tok.length;
+  let page=0;const showC=(keepPage)=>{if(!keepPage)page=0;const c=tx.selectionStart;const before=tx.value.slice(0,c);const m=before.match(TOK);const tok=m?m[0].replace(/^'+/,''):'';let cs=tok?cands(tok):[],use=tok.length;
     if(tok&&!cs.length){const pcs=tok.match(SYLT)||[];for(let k=pcs.length-1;k>=1&&!cs.length;k--){const pre=pcs.slice(0,k).join('');const at=tok.indexOf(pre);if(at!==0)continue;cs=cands(pre);use=pre.length}}
-    cb.innerHTML=cs.length?cs.map((e,k)=>`<button type="button" class="cd" data-k="${k}"><span class="zh">${e[0]}</span><small>${e[1]}</small></button>`).join(''):(tok?'<span style="color:var(--soft);font-size:14px">No suggestion</span>':'');
-    cb.querySelectorAll('.cd').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();const e=cs[+b.dataset.k];const c2=tx.selectionStart;const bf=tx.value.slice(0,c2),af=tx.value.slice(c2);const t2=((bf.match(TOK)||[''])[0]).replace(/^'+/,'');const st0=bf.length-t2.length;tx.value=bf.slice(0,st0)+e[0]+bf.slice(st0+use)+af;const p=st0+e[0].length+(bf.length-st0-use);tx.setSelectionRange(p,p);persist();tx.focus();showC()})};
+    const pg=cs.slice(page*9,page*9+9);curC=pg;
+    cb.innerHTML=pg.length?pg.map((e,k)=>`<button type="button" class="cd${k===0?' first':''}" data-k="${k}" title="${String(e[2]||'').replace(/"/g,'&quot;')}"><span class="zh">${e[0]}</span><small>${e[1]}</small></button>`).join('')+(page>0?'<button type="button" class="cd more" data-p="-1">‹ Back</button>':'')+(cs.length>page*9+9?'<button type="button" class="cd more" data-p="1">More ›</button>':''):(tok?`<span style="color:var(--soft);font-size:14px">${FD?'No suggestion':'Loading the full dictionary…'}</span>`:'');
+    cb.querySelectorAll('[data-p]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();page+=+b.dataset.p;showC(true)});
+    pick=k=>{const e=pg[k];if(!e)return;const c2=tx.selectionStart;const bf=tx.value.slice(0,c2),af=tx.value.slice(c2);const t2=((bf.match(TOK)||[''])[0]).replace(/^'+/,'');const st0=bf.length-t2.length;tx.value=bf.slice(0,st0)+e[0]+bf.slice(st0+use)+af;const p=st0+e[0].length+(bf.length-st0-use);tx.setSelectionRange(p,p);persist();tx.focus();showC()};
+    cb.querySelectorAll('.cd[data-k]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();pick(+b.dataset.k)})};
   tx.oninput=e=>{if($('#nam').checked&&e.data&&/[1-5]/.test(e.data)){const c=tx.selectionStart;const bf=tx.value.slice(0,c),af=tx.value.slice(c);const m=bf.match(/([a-zA-ZüÜv:]+)([1-5])$/);if(m&&/[aeiouüvAEIOUÜV]/.test(m[1])){const rep=e.data==='5'?m[1].replace(/v/g,'ü'):markSyl(m[1],m[2]);const nb=bf.slice(0,bf.length-m[0].length)+rep;tx.value=nb+af;tx.setSelectionRange(nb.length,nb.length)}}persist();showC()};
+  let curC=[],pick=()=>{};
+  tx.onkeydown=e=>{if(e.key==='Tab'&&curC.length){e.preventDefault();pick(0)}else if(e.key==='Escape'){cb.innerHTML='';curC=[]}else if(e.key==='PageDown'&&cb.querySelector('[data-p="1"]')){e.preventDefault();page++;showC(true)}else if(e.key==='PageUp'&&page>0){e.preventDefault();page--;showC(true)}};
   tx.onclick=tx.onkeyup=e=>{if(!e.key||/Arrow|Home|End/.test(e.key))showC()};
+  loadFD(()=>{showC();$('#fdst').textContent='Full dictionary loaded: about 83,000 words.'});
+  app.querySelectorAll('[data-pu]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();const c=tx.selectionStart,v=tx.value;tx.value=v.slice(0,c)+b.dataset.pu+v.slice(tx.selectionEnd);tx.setSelectionRange(c+b.dataset.pu.length,c+b.dataset.pu.length);persist();tx.focus()});
   $('#nam').onchange=e=>{store.nam=e.target.checked;save()};
   $('#ncp').onclick=async e=>{try{await navigator.clipboard.writeText((ti.value?ti.value+'\n\n':'')+tx.value);e.target.textContent='Copied!'}catch(err){tx.select();st.textContent='Press Ctrl+C to copy.'}};
   $('#nsp').onclick=()=>{const zh=(tx.value.match(/[一-鿿，。？！]+/g)||[]).join('，');if(zh)tts(zh,tx)};

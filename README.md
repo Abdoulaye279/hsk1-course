@@ -42,3 +42,4 @@ Put one image per word in the `images/` folder, named with the word's characters
 - Illustrations: drawn for this site (original). Other pictograms: your system emoji font.
 
 - Character breakdowns: Make Me a Hanzi dictionary data, GNU LGPL v3 (`LICENSE-character-data-*.txt`).
+- Notes suggestions: dictionary from [CC-CEDICT](https://cc-cedict.org) via `cedict-json`, CC BY-SA 4.0 (`dict.json`, `LICENSE-dictionary-CC-BY-SA-4.0.txt`), ranked with [jieba](https://github.com/fxsjy/jieba) word frequencies, MIT (`LICENSE-jieba-MIT.txt`).
