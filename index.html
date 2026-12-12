@@ -1077,18 +1077,21 @@ const cands=(tok,max=60)=>{if(!tok)return [];const {hasT,q,qb}=qOf(tok);const se
 /* WHOLE-SENTENCE CONVERSION + AUTO-CORRECTION */
 let FDI=null;const fdIndex=()=>{if(FDI||!FD)return FDI;FDI=new Map();for(let i=0;i<FD.k.length;i++){const sy=FD.k[i].match(/[a-z]+?[1-4]|[a-z]+$/g);if(!sy)continue;const b=sy.map(x=>x.replace(/[1-4]/,'')),t=sy.map(x=>{const m=x.match(/[1-4]/);return m?+m[0]:5});if(b.join('')!==FD.b[i])continue;const l=FDI.get(b[0]);const e=[i,b,t];if(l)l.push(e);else FDI.set(b[0],[e])}return FDI};
 let SPH=null;const sitePh=()=>{if(SPH)return SPH;SPH=new Set();const texts=[...[...L,MC].flatMap(l=>[...l.g.flatMap(g=>g.ex.map(e=>e[0])),...l.tr.map(x=>x[1]),...l.wo.map(x=>x[0].join(''))]),...Object.values(DLG).flatMap(d=>d.l.map(x=>x[1])),...GT.map(g=>g[1].join(''))];texts.forEach(t=>(t.match(/[\u4e00-\u9fff]+/g)||[]).forEach(r=>{for(let a=0;a<r.length;a++)for(let n=2;n<=4&&a+n<=r.length;n++)SPH.add(r.slice(a,a+n))}));return SPH};
-let SIX=null;const siteIdx=()=>{if(SIX)return SIX;SIX=new Map();[...allV,...myw().map(w=>[w[0],w[1],w[2]])].forEach(v=>{const z=v[0].replace(/[^\u4e00-\u9fff]/g,'');if(!z)return;const sy=sylls(v[1]);if(sy.length!==z.length)return;const b=sy.map(x=>strip0(x).toLowerCase().replace(/[^a-z]/g,'')),t=sy.map(toneOf);const l=SIX.get(b[0]);const e=[z,b,t,v[1]];if(l)l.push(e);else SIX.set(b[0],[e])});return SIX};
+let SIX=null;const siteIdx=()=>{if(SIX)return SIX;SIX=new Map();[...allV,...myw().map(w=>[w[0],w[1],w[2]])].forEach(v=>{const z=v[0].replace(/[^\u4e00-\u9fff]/g,'');if(!z)return;const sy=sylls(v[1]);if(sy.length!==z.length)return;const b=sy.map(x=>strip0(x).toLowerCase().replace(/[^a-z]/g,'')),t=sy.map(toneOf);const l=SIX.get(b[0]);const e=[z,b,t,v[1],v[2]];if(l)l.push(e);else SIX.set(b[0],[e])});return SIX};
 const SPAN=/[A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüÜv:'1-5 ]+$/;
 const parseSyl=txt=>{const out=[];txt.split(/[\s']+/).filter(Boolean).forEach(ch=>{(ch.match(SYLT)||[]).forEach(sy=>{const d=sy.match(/[1-5]/);const t=d?+d[0]:(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(sy)?toneOf(sy):0);out.push({b:strip0(sy).toLowerCase().replace(/u:/g,'v').replace(/[^a-z]/g,''),t})})});return out};
+const PART={'吗':'?','呢':'(and…?)','吧':"(let's)",'了':'(done)','的':"'s",'啊':'!','们':'(plural)','得':'',"地":''};
+const short=en=>{let t=String(en||'').replace(/\([^)]*\)/g,'').replace(/\(.*$/,'').split(/[;,/]/)[0].trim().replace(/^to /,'');return t.length>22?t.slice(0,22)+'…':t};
+const glossOf=(ws,es)=>ws.map((w,k)=>PART[w]!==undefined?PART[w]:short(es[k])).filter(Boolean).join(' ').replace(/ \?/g,'?').replace(/ !/g,'!');
 const sentence=txt=>{const I=fdIndex();if(!I)return null;const S=parseSyl(txt);const n=S.length;if(n<2)return null;
-  const best=Array(n+1).fill(null);best[0]={c:0,w:[],p:[]};
+  const best=Array(n+1).fill(null);best[0]={c:0,w:[],p:[],e:[]};
   const PH=sitePh(),SI=siteIdx();const fits=(p,b,t)=>{const k=b.length;if(p+k>n||k>5)return false;for(let j=0;j<k;j++){const u=S[p+j];if(u.b!==b[j]||(u.t&&u.t!==t[j]&&!(u.t===5&&t[j]===5)))return false}return true};
   for(let p=0;p<n;p++){if(!best[p])continue;let any=false;const prev=best[p].w[best[p].w.length-1]||'';
-    const step=(z,k,base,py)=>{any=true;let c=best[p].c+base-0.6*(k-1);if(prev&&(PH.has(prev+z)||FD.ph.has(prev+z)))c-=2.4;if(!best[p+k]||c<best[p+k].c)best[p+k]={c,w:[...best[p].w,z],p:[...best[p].p,py]}};
-    for(const [z,b,t,py] of (SI.get(S[p].b)||[]))if(b.length>1&&fits(p,b,t))step(z,b.length,2.0,py);
-    for(const [i,b,t] of (I.get(S[p].b)||[]))if(fits(p,b,t))step(FD.z[i],b.length,1.6+Math.log10(i+30),numToMarks(FD.k[i]));
-    if(!any){const c=best[p].c+12;if(!best[p+1]||c<best[p+1].c)best[p+1]={c,w:[...best[p].w,S[p].b],p:[...best[p].p,S[p].b]}}}
-  const r=best[n];return r&&/[\u4e00-\u9fff]/.test(r.w.join(''))?{zh:r.w.join(''),py:r.p.join(' ')}:null};
+    const step=(z,k,base,py,en)=>{any=true;let c=best[p].c+base-0.6*(k-1);if(prev&&(PH.has(prev+z)||FD.ph.has(prev+z)))c-=2.4;if(!best[p+k]||c<best[p+k].c)best[p+k]={c,w:[...best[p].w,z],p:[...best[p].p,py],e:[...best[p].e,en]}};
+    for(const [z,b,t,py,en] of (SI.get(S[p].b)||[]))if(b.length>1&&fits(p,b,t))step(z,b.length,2.0,py,en);
+    for(const [i,b,t] of (I.get(S[p].b)||[]))if(fits(p,b,t)){const z=FD.z[i],sw=WM[z];step(z,b.length,1.6+Math.log10(i+30),sw?sw[1]:numToMarks(FD.k[i]),sw?sw[2]:FD.e[i])}
+    if(!any){const c=best[p].c+12;if(!best[p+1]||c<best[p+1].c)best[p+1]={c,w:[...best[p].w,S[p].b],p:[...best[p].p,S[p].b],e:[...best[p].e,'?']}}}
+  const r=best[n];return r&&/[\u4e00-\u9fff]/.test(r.w.join(''))?{zh:r.w.join(''),py:r.p.join(' '),en:glossOf(r.w,r.e)}:null};
 const RULES=[
  [/是很([\u4e00-\u9fff])/g,'很$1','Adjectives take 很, not 是: 我很好, not 我是很好.'],
  [/(^|[^十])二(个|本|口|杯|张|块|瓶|双|把|岁|天|点)/g,'$1两$2','"Two of something" is 两 before a measure word: 两个, 两本.'],
@@ -1126,7 +1129,7 @@ const notesView=()=>{
    <li>If the whole word isn't found, suggestions come syllable by syllable: pick the first character, the rest stays and gets new suggestions.</li>
    <li>Not the right one? Tap <b>More ›</b> or press <kbd>Page Down</kbd>. <kbd>Esc</kbd> hides the suggestions. Hover a suggestion to see its meaning.</li>
    <li>Order: this site's words first, then the most common words of the full dictionary (about 84,000 words).</li>
-   <li><b>Whole sentence:</b> type the whole sentence in pinyin, words separated by spaces (tones optional): <code>wo jintian qu shangdian mai yifu</code>. The gold suggestion gives the whole sentence in pinyin with the right tone marks (wǒ jīntiān qù shāngdiàn mǎi yīfu): tap it or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. The suggestion next to it gives the characters (我今天去商店买衣服): tap it or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd>. Check it: with the same sounds, it can pick the wrong word (他 / 她 / 它 all sound tā).</li></ul>
+   <li><b>Whole sentence:</b> type the whole sentence in pinyin, words separated by spaces (tones optional): <code>wo jintian qu shangdian mai yifu</code>. The gold suggestion gives the whole sentence in pinyin with the right tone marks (wǒ jīntiān qù shāngdiàn mǎi yīfu), with a word-by-word English meaning under it: tap it or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. The suggestion next to it gives the characters (我今天去商店买衣服): tap it or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd>. Check it: with the same sounds, it can pick the wrong word (他 / 她 / 它 all sound tā).</li></ul>
    <h4>4. Punctuation and editing</h4>
    <ul><li>Use the buttons under the box for Chinese punctuation: ，。？！、：；“”（）.</li>
    <li>Untick "Turn tone numbers into tone marks" to keep plain numbers (ni3 hao3).</li>
@@ -1161,10 +1164,10 @@ const notesView=()=>{
   $('#nnew').onclick=()=>{const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),title:'Class '+new Date().toLocaleDateString(),body:''};N.push(n);curId=n.id;store.ncur=n.id;save();load();tx.focus()};
   ti.oninput=persist;
   let page=0,whole=null;const showC=(keepPage)=>{if(!keepPage)page=0;const c=tx.selectionStart;const before=tx.value.slice(0,c);
-    const sp=(before.match(SPAN)||[''])[0].replace(/^\s+/,'');const sen=sp&&parseSyl(sp).length>=2?sentence(sp):null;whole=sen?{zh:sen.zh,py:sen.py,len:sp.length}:null;const m=before.match(TOK);const tok=m?m[0].replace(/^'+/,''):'';let cs=tok?cands(tok):[],use=tok.length;
+    const sp=(before.match(SPAN)||[''])[0].replace(/^\s+/,'');const sen=sp&&parseSyl(sp).length>=2?sentence(sp):null;whole=sen?{zh:sen.zh,py:sen.py,en:sen.en,len:sp.length}:null;const m=before.match(TOK);const tok=m?m[0].replace(/^'+/,''):'';let cs=tok?cands(tok):[],use=tok.length;
     if(tok&&!cs.length){const pcs=tok.match(SYLT)||[];for(let k=pcs.length-1;k>=1&&!cs.length;k--){const pre=pcs.slice(0,k).join('');const at=tok.indexOf(pre);if(at!==0)continue;cs=cands(pre);use=pre.length}}
     const pg=cs.slice(page*9,page*9+9);curC=pg;
-    const wh=whole&&page===0?`<button type="button" class="cd whole" id="whl"><span class="wpy">${whole.py}</span><small>whole sentence in pinyin · Ctrl+Enter</small></button><button type="button" class="cd whole wz" id="whz"><span class="zh">${whole.zh}</span><small>characters · Ctrl+Shift+Enter</small></button>`:'';
+    const wh=whole&&page===0?`<button type="button" class="cd whole" id="whl" title="Ctrl+Enter"><span class="wpy">${whole.py}</span><small>${esc(whole.en)}</small></button><button type="button" class="cd whole wz" id="whz" title="Ctrl+Shift+Enter"><span class="zh">${whole.zh}</span></button>`:'';
     cb.innerHTML=wh+(pg.length?pg.map((e,k)=>`<button type="button" class="cd${k===0?' first':''}" data-k="${k}" title="${String(e[2]||'').replace(/"/g,'&quot;')}"><span class="zh">${e[0]}</span><small>${e[1]}</small></button>`).join('')+(page>0?'<button type="button" class="cd more" data-p="-1">‹ Back</button>':'')+(cs.length>page*9+9?'<button type="button" class="cd more" data-p="1">More ›</button>':''):(tok?`<span style="color:var(--soft);font-size:14px">${FD?'No suggestion':'Loading the full dictionary…'}</span>`:''));
     const wb=$q('#whl');if(wb)wb.onmousedown=ev=>{ev.preventDefault();takeWhole('py')};const wz=$q('#whz');if(wz)wz.onmousedown=ev=>{ev.preventDefault();takeWhole('zh')};
     cb.querySelectorAll('[data-p]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();page+=+b.dataset.p;showC(true)});
