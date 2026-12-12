@@ -1216,7 +1216,7 @@ const notesView=()=>{
   </section></div>
   <div id="nex"></div>
   <h3>My words</h3><p style="color:var(--soft);margin-top:0">Save words from your notes: they join the <a href="#my-class">My class</a> lesson, its exercises and the Smart review.</p>
-  <form class="g mwf" id="mwf"><label>Characters<input id="mwh" class="ans zh" required autocomplete="off"></label><label>Pinyin (numbers OK)<input id="mwp" class="ans" required autocomplete="off" autocapitalize="off"></label><label>Meaning<input id="mwm" class="ans" required autocomplete="off"></label><button class="btn">Save word</button></form>
+  <form class="g mwf" id="mwf"><label>Characters<input id="mwh" class="ans zh" required autocomplete="off"></label><label>Pinyin (numbers OK)<input id="mwp" class="ans" required autocomplete="off" autocapitalize="off"></label><label>Meaning<input id="mwm" class="ans" required autocomplete="off"></label><button class="btn">Save word</button></form><div class="cands" id="mwc" style="display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px"></div>
   <div class="vgrid" id="mwl"></div>`;
   const nl=$('#nl'),ti=$('#nti'),tx=$('#ntx'),cb=$('#cb'),st=$('#nst');
   const cur=()=>N.find(n=>n.id===curId);
@@ -1286,7 +1286,12 @@ const notesView=()=>{
   const mwp=$('#mwp');mwp.oninput=e=>{if(e.data&&/[1-5]/.test(e.data)){const c=mwp.selectionStart;const v=numToMarks(mwp.value.replace(/v/g,'ü'));if(v!==mwp.value){mwp.value=v;mwp.setSelectionRange(v.length,v.length)}}};
   const words=()=>{const W=myw();$('#mwl').innerHTML=W.length?W.map((w,k)=>`<div class="vc" data-say="${w[0]}"><div class="h han zh">${w[0]}</div><div class="p">${w[1]}</div><div class="m">${w[2]}</div><button class="chip" data-del="${k}" style="margin-top:6px">Remove</button></div>`).join(''):'<p style="color:var(--soft)">No saved words yet.</p>';
     $('#mwl').querySelectorAll('[data-del]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const w=W.splice(+b.dataset.del,1)[0];const i=MC.v.findIndex(x=>x[0]===w[0]&&x[2]===w[2]);if(i>=0&&i>=25)MC.v.splice(i,1);save();words()})};
-  $('#mwf').onsubmit=e=>{e.preventDefault();const h=$('#mwh').value.trim(),p=numToMarks($('#mwp').value.trim().replace(/v/g,'ü')),m=$('#mwm').value.trim();if(!h||!p||!m)return;const w=[h,p,m,Date.now()];myw().push(w);addMyWordToData(w);DIC=null;save();e.target.reset();words()};
+  {// pinyin → characters + meaning, from the dictionary; the user can pick another match or type over it
+   const P=$('#mwp'),H=$('#mwh'),M=$('#mwm'),C=$('#mwc');let auto={h:'',m:''},t=null;
+   const fill=e=>{if(!H.value||H.value===auto.h)H.value=e[0];if(!M.value||M.value===auto.m)M.value=short(e[2])||e[2];auto={h:H.value,m:M.value}};
+   const go=()=>{const q=P.value.trim().replace(/\s+/g,'');if(!q){C.innerHTML='';return}const cs=cands(q,7);C.innerHTML=cs.map((e,k)=>`<button type="button" class="chip" data-k="${k}"><span class="zh">${e[0]}</span> <small>${esc(short(e[2])||'')}</small></button>`).join('');C.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{auto={h:H.value,m:M.value};fill(cs[+b.dataset.k])});if(cs[0])fill(cs[0])};
+   P.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{go();loadFD(go)},250)});}
+  $('#mwf').onsubmit=e=>{e.preventDefault();$('#mwc').innerHTML='';const h=$('#mwh').value.trim(),p=numToMarks($('#mwp').value.trim().replace(/v/g,'ü')),m=$('#mwm').value.trim();if(!h||!p||!m)return;const w=[h,p,m,Date.now()];myw().push(w);addMyWordToData(w);DIC=null;save();e.target.reset();words()};
   words();load();
 };
 
