@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HSK 1 revision</title>
-<meta name="claude:search" content="An interactive revision page for HSK 1, all 15 lessons: vocabulary with characters, pinyin and meaning, grammar with examples, pronunciation and characters to write. Each lesson has exercises: meaning, picture and tone quizzes, listening, pinyin dictation, character writing with stroke order, fill-in-the-blank, sentence building, translation and flashcards, plus a numbers trainer and a final test with a choice of lessons. Red and white study-app look with large Chinese characters.">
+<meta name="claude:search" content="An interactive revision page for HSK 1, all 15 lessons: vocabulary with characters, pinyin and meaning, grammar with examples, pronunciation and characters to write. Each lesson has exercises: meaning, picture and tone quizzes, listening, pinyin dictation, character writing with stroke order, fill-in-the-blank, sentence building, translation and flashcards, plus a smart spaced-repetition review, a numbers trainer and a final test with a choice of lessons. Red and white study-app look with large Chinese characters.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&family=Inter:wght@400;600;800&display=swap">
 <style>
@@ -100,6 +100,12 @@ h4{font-size:18px;margin:22px 0 6px}
 .reading{outline:3px solid var(--red)!important;outline-offset:2px;border-radius:12px;background:color-mix(in srgb,var(--red) 7%,transparent)}
 .tsel{display:flex;flex-wrap:wrap;gap:12px}.tsel label{display:grid;gap:4px;font-weight:600;font-size:15px}
 .sel{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:150px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 8px}.stats div{border-radius:14px;padding:12px;background:var(--card);border:1px solid var(--line)}.stats b{display:block;font-size:32px;line-height:1.1}.stats span{font-weight:700}.stats small{display:block;color:var(--soft);font-size:13px}
+.st0 b{color:var(--soft)}.st1 b{color:var(--red)}.st2 b{color:var(--gold)}.st3 b{color:var(--ok)}
+.stack3{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}.stack3 i{display:block}.stack3 .s0{background:var(--line)}.stack3 .s1{background:var(--red)}.stack3 .s2{background:var(--gold)}.stack3 .s3{background:var(--ok)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mast{display:grid;gap:6px}.mr{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 48px;gap:10px;align-items:center;text-decoration:none;color:var(--ink);padding:6px 0;border-bottom:1px solid var(--line)}.mr small{grid-column:1/-1;color:var(--soft);font-size:13px;margin-top:-6px}.ml{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mb{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.mb i{display:block;height:100%;background:var(--ok)}.mp{text-align:right;font-weight:700}
+@media(max-width:600px){.mr{grid-template-columns:minmax(0,1fr) 48px}.mb{grid-column:1/-1;order:3}}
 .note{background:var(--red2);border-radius:14px;padding:12px 16px;margin:12px 0}
 </style>
 
@@ -426,7 +432,7 @@ const base={};for(const k in TV)[...TV[k]].forEach((c,i)=>base[c]=[k,i]);
 const toneVar=py=>{const pos=[...py].map((c,i)=>base[c]?i:-1).filter(i=>i>=0);if(!pos.length)return null;const out=new Set();let tries=0;while(out.size<3&&tries<40){tries++;const ch=[...py];const p=pos[Math.floor(Math.random()*pos.length)];const [k,t]=base[ch[p]];let nt;do{nt=Math.floor(Math.random()*4)}while(nt===t);ch[p]=TV[k][nt];const s=ch.join('');if(s!==py)out.add(s)}return [...out]};
 
 /* NAV */
-const views=[...L.map(l=>({id:'lesson-'+l.n,label:'Lesson '+l.n,sub:l.zh})),{id:'numbers',label:'Numbers',sub:'数字'},{id:'test',label:'Final test',sub:'考试'}];
+const views=[...L.map(l=>({id:'lesson-'+l.n,label:'Lesson '+l.n,sub:l.zh})),{id:'review',label:'Smart review',sub:'复习'},{id:'numbers',label:'Numbers',sub:'数字'},{id:'test',label:'Final test',sub:'考试'}];
 const nav=$('#nav');
 const drawNav=cur=>{nav.innerHTML=views.map(v=>`<a href="#${v.id}" class="${v.id===cur?'on':''}">${v.label} <small class="zh">${v.sub}</small></a>`).join('');const on=nav.querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})};
 
@@ -549,7 +555,7 @@ const mc=(kind,v,pool)=>{
 const seenN=k=>(store.seen&&store.seen[k])||0;
 const fresh=(arr,n,key)=>arr.map(x=>[seenN(key(x))+Math.random()*.9,x]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(p=>p[1]);
 const markSeen=qs=>{store.seen=store.seen||{};qs.forEach(q=>(q.keys||[]).forEach(k=>{store.seen[k]=(store.seen[k]||0)+1}));save()};
-const vq=(v,pool)=>{const ks=['mean','rev','tone','listen','dict'].concat(PIC[v[0]]?['pic']:[]);const k=fresh(ks,1,x=>x+':'+v[0])[0];const pp=k==='pic'?pool.filter(x=>PIC[x[0]]):pool;const q=mc(k,v,pp.length>=4?pp:allV.filter(x=>k!=='pic'||PIC[x[0]]));q.keys=['w:'+v[0],k+':'+v[0]];return q};
+const vq=(v,pool)=>{const ks=['mean','rev','tone','listen','dict'].concat(PIC[v[0]]?['pic']:[]);const k=fresh(ks,1,x=>x+':'+v[0])[0];const pp=k==='pic'?pool.filter(x=>PIC[x[0]]):pool;const q=mc(k,v,pp.length>=4?pp:allV.filter(x=>k!=='pic'||PIC[x[0]]));q.keys=['w:'+v[0],k+':'+v[0]];q.srs=v[0];return q};
 const mixTest=(Ls,n)=>{
   const multi=Ls.length>1,tg=l=>multi?' · L'+l.n:'';
   const voc=Ls.flatMap(l=>l.v.map(v=>[...v,l.n]));
@@ -585,7 +591,7 @@ const build=(k,l)=>{
   return mixTest([l],16);
 };
 
-const run=(el,qs,key,gen)=>{
+const run=(el,qs,key,gen,opt={})=>{
   let i=0,score=0,counted=0;
   const show=()=>{
     if(i>=qs.length){
@@ -594,7 +600,7 @@ const run=(el,qs,key,gen)=>{
       el.innerHTML=`<div class="q"><div class="score"><b>${pct}%</b><span>${score} / ${counted} correct</span></div>
       <p>${pct>=90?'Excellent! 太好了！':pct>=70?'Good work. Review the ones you missed.':'Keep going — look at the Vocabulary and Grammar tabs, then try again.'}</p>
       <div class="row"><button class="btn" id="again">Try again</button></div></div>`;
-      $('#again').onclick=()=>gen?run(el,gen(),key,gen):run(el,sh(qs),key);
+      $('#again').onclick=()=>gen?run(el,gen(),key,gen,opt):run(el,sh(qs),key,null,opt);
       if(key){const b=document.querySelector('.best b');if(b)b.textContent=store[key]+'%'}
       return;
     }
@@ -608,6 +614,8 @@ const run=(el,qs,key,gen)=>{
       if(q.listen){$('#play').onclick=()=>say(q.listen);say(q.listen)}
       el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
         const ok=q.opts[b.dataset.j]===q.ans;counted++;if(ok)score++;
+        if(q.srs)srsUpd(q.srs,ok);
+        if(!ok&&opt.requeue&&!q.again){const q2=srsQ(WM[q.srs]||[q.srs],opt.pool||allV,true);q2.again=1;qs.splice(Math.min(qs.length,i+4),0,q2)}
         el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(q.opts[x.dataset.j]===q.ans)x.classList.add('ok')});
         if(!ok)b.classList.add('no');
         const fb=$('#fb');fb.className='fb '+(ok?'ok':'no');
@@ -671,6 +679,66 @@ const cards=(pane,list)=>{
   };draw();
 };
 document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;const n=$('#nx2'),p=$('#pv');if(e.key==='ArrowRight'&&n)n.click();if(e.key==='ArrowLeft'&&p)p.click();if(e.key===' '&&$('#fc')){e.preventDefault();$('#fc').click()}});
+
+/* SMART REVIEW (spaced repetition) */
+const DAY=864e5,IV=[0,1,2,4,7,15,30,60];
+const WM={};L.forEach(l=>l.v.forEach(v=>{if(!WM[v[0]])WM[v[0]]=[...v,l.n]}));
+const srs=()=>store.srs||(store.srs={});
+const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const srsUpd=(w,ok)=>{const S=srs();const c=S[w]||{b:0,d:0,r:0,x:0};if(ok){c.r++;c.b=Math.min(c.b+1,IV.length-1)}else{c.x++;c.b=0}c.d=Date.now()+IV[c.b]*DAY-(c.b?2*3600e3:0);c.t=Date.now();S[w]=c;(store.days=store.days||{})[dkey(new Date())]=1;save()};
+const stage=w=>{const c=srs()[w];if(!c)return 0;if(c.b<=1)return 1;if(c.b<=3)return 2;return 3};
+const srsQ=(v,pool,again)=>{const c=srs()[v[0]];const b=c?c.b:0;
+  let ks=!c||b<=1?['mean','listen'].concat(PIC[v[0]]?['pic']:[]):b<=3?['rev','tone','dict']:['dict','rev','tone','listen'];
+  if(again)ks=ks.filter(k=>k!=='mean').concat('mean');
+  const k=ks[Math.floor(Math.random()*ks.length)];const pp=k==='pic'?pool.filter(x=>PIC[x[0]]):pool;
+  const q=mc(k,v,pp.length>=4?pp:allV.filter(x=>k!=='pic'||PIC[x[0]]));q.keys=['w:'+v[0]];q.srs=v[0];q.tag=(c?['New','Learning','Reviewing','Mastered'][stage(v[0])]:'New word')+' · '+q.tag;return q};
+const streak=()=>{const D=store.days||{};let n=0,d=new Date();if(!D[dkey(d)])d.setDate(d.getDate()-1);while(D[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n};
+const reviewSet=(Ls,size,nNew)=>{const S=srs(),now=Date.now();const words=Ls.flatMap(l=>l.v.map(v=>[...v,l.n]));
+  const due=words.filter(v=>S[v[0]]&&S[v[0]].d<=now).sort((a,b)=>S[a[0]].b-S[b[0]].b||S[b[0]].x-S[a[0]].x);
+  const nw=sh(words.filter(v=>!S[v[0]])).slice(0,nNew);
+  let pick=[...due.slice(0,Math.max(0,size-nw.length)),...nw].slice(0,size);
+  if(pick.length<size){const rest=words.filter(v=>!pick.includes(v)&&S[v[0]]&&S[v[0]].d>now).sort((a,b)=>S[a[0]].d-S[b[0]].d);pick=[...pick,...rest.slice(0,size-pick.length)]}
+  const pool=words.length>=8?words:allV;return {qs:sh(pick).map(v=>srsQ(v,pool)),pool}};
+const weakList=()=>{const S=srs();return Object.entries(S).filter(([w,c])=>c.x>0&&WM[w]).sort((a,b)=>(b[1].x-b[1].r*.5)-(a[1].x-a[1].r*.5)||a[1].b-b[1].b).slice(0,12).map(([w,c])=>[WM[w],c])};
+const reviewView=()=>{
+  const SS=srs(),now=Date.now(),rg=store.rrange||{a:1,b:15,n:20,k:5};
+  const inR=l=>l.n>=rg.a&&l.n<=rg.b;
+  const W=L.filter(inR).flatMap(l=>l.v.map(v=>v[0]));
+  const cnt=[0,0,0,0];W.forEach(w=>cnt[stage(w)]++);
+  const dueN=W.filter(w=>SS[w]&&SS[w].d<=now).length;
+  const tom=W.filter(w=>SS[w]&&SS[w].d>now&&SS[w].d<=now+DAY).length;
+  const opt=sel=>L.map(l=>`<option value="${l.n}" ${l.n===sel?'selected':''}>Lesson ${l.n} · ${l.zh}</option>`).join('');
+  const weak=weakList();
+  app.innerHTML=`<section class="hero" style="padding-bottom:18px"><div class="num">${dueN}</div><div><h2>${S('复习','han')}</h2><div class="py">fùxí</div><div class="en">${dueN?`word${dueN>1?'s':''} to review now`:'Nothing due right now — learn new words or practise weak ones'}</div></div><div class="best">Day streak<b>${streak()}</b></div></section>
+  <div class="stats">${[['New',cnt[0],'never seen'],['Learning',cnt[1],'seen, not yet solid'],['Reviewing',cnt[2],'coming back regularly'],['Mastered',cnt[3],'long-term memory']].map((x,i)=>`<div class="st${i}"><b>${x[1]}</b><span>${x[0]}</span><small>${x[2]}</small></div>`).join('')}</div>
+  <div class="stack3"><i class="s0" style="flex:${cnt[0]||0}"></i><i class="s1" style="flex:${cnt[1]||0}"></i><i class="s2" style="flex:${cnt[2]||0}"></i><i class="s3" style="flex:${cnt[3]||0}"></i></div>
+  <p style="color:var(--soft);margin-top:4px">${tom?`${tom} more word${tom>1?'s':''} will be due in the next 24 hours.`:''} Each right answer sends a word further away (1, 2, 4, 7, 15, 30, 60 days); a mistake brings it back today.</p>
+  <div class="g"><div class="tsel">
+   <label for="rf">From<select class="sel" id="rf">${opt(rg.a)}</select></label>
+   <label for="rt">To<select class="sel" id="rt">${opt(rg.b)}</select></label>
+   <label for="rn">Session size<select class="sel" id="rn">${[10,20,30,50].map(x=>`<option ${x===rg.n?'selected':''}>${x}</option>`).join('')}</select></label>
+   <label for="rk">New words per session<select class="sel" id="rk">${[0,3,5,10,15].map(x=>`<option ${x===rg.k?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <div class="row"><button class="btn" id="go1">Start smart review</button><button class="btn ghost" id="go2" ${weak.length?'':'disabled'}>Practise my weak words</button></div></div>
+  <div id="run"></div>
+  <h3>Mastery by lesson</h3>
+  <div class="mast">${L.map(l=>{const ws=l.v.map(v=>v[0]);const m=Math.round(ws.reduce((a,w)=>a+Math.min((SS[w]||{b:0}).b,5),0)/(ws.length*5)*100);const seen=ws.filter(w=>SS[w]).length;return `<a href="#lesson-${l.n}" class="mr"><span class="ml">L${l.n} <span class="zh">${l.zh}</span></span><span class="mb"><i style="width:${m}%"></i></span><span class="mp">${m}%</span><small>${seen}/${ws.length} seen</small></a>`}).join('')}</div>
+  <h3>Words you miss most</h3>
+  ${weak.length?`<div class="vgrid">${weak.map(([v,c])=>`<div class="vc" data-say="${v[0]}">${pic(v[0])||'<div class="nopic"></div>'}<div class="h han zh">${v[0]}</div><div class="p">${v[1]}</div><div class="m">${v[2]}</div><div class="m" style="color:var(--bad)">✗ ${c.x} · ✓ ${c.r} · L${v[3]}</div></div>`).join('')}</div>`:'<p style="color:var(--soft)">No mistakes recorded yet. Answers from every exercise and test count here.</p>'}
+  <h3>Keep your progress on another device</h3>
+  <div class="g"><p style="margin-top:0">Progress is saved in this browser only. Copy it here and paste it on your phone (or another browser) to continue there.</p>
+   <div class="row"><button class="btn ghost" id="cp">Copy my progress</button><button class="btn ghost" id="rset">Reset smart review</button></div>
+   <label for="pt" style="display:block;margin-top:14px;font-weight:600">Paste progress from another device</label>
+   <textarea id="pt" class="ans" style="width:100%;min-height:70px;font-size:14px"></textarea>
+   <div class="row"><button class="btn ghost" id="ld">Load pasted progress</button></div><div class="fb" id="pfb"></div></div>`;
+  const rf=$('#rf'),rt=$('#rt'),rn=$('#rn'),rk=$('#rk');
+  const upd=()=>{let a=+rf.value,b=+rt.value;if(a>b)[a,b]=[b,a];store.rrange={a,b,n:+rn.value,k:+rk.value};save()};
+  [rf,rt].forEach(x=>x.onchange=()=>{upd();reviewView()});[rn,rk].forEach(x=>x.onchange=upd);
+  $('#go1').onclick=()=>{upd();const r=store.rrange;const Ls=L.filter(l=>l.n>=r.a&&l.n<=r.b);const g=()=>reviewSet(Ls,r.n,r.k);const first=g();run($('#run'),first.qs,null,()=>g().qs,{requeue:true,pool:first.pool});$('#run').scrollIntoView({block:'start'})};
+  $('#go2').onclick=()=>{const g=()=>sh(weakList().map(([v])=>srsQ(v,allV,true)));run($('#run'),g(),null,g,{requeue:true,pool:allV});$('#run').scrollIntoView({block:'start'})};
+  $('#cp').onclick=async e=>{const data=JSON.stringify({v:1,srs:store.srs||{},days:store.days||{},seen:store.seen||{}});try{await navigator.clipboard.writeText(data);e.target.textContent='Copied!'}catch(err){$('#pt').value=data;$('#pt').select();$('#pfb').textContent='Copy the text in the box above (Ctrl+C).'}};
+  $('#ld').onclick=()=>{try{const d=JSON.parse($('#pt').value);if(!d||!d.srs)throw 0;const T=srs();for(const [w,c] of Object.entries(d.srs)){if(!T[w]||(c.t||0)>(T[w].t||0))T[w]=c}store.days=Object.assign(store.days||{},d.days||{});store.seen=Object.assign(store.seen||{},d.seen||{});save();reviewView()}catch(e){const f=$('#pfb');f.className='fb no';f.textContent="This doesn't look like copied progress."}};
+  let armed=false;$('#rset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Click again to erase';return}store.srs={};store.days={};save();reviewView()};
+};
 
 /* NUMBERS */
 const numbersView=()=>{
@@ -759,7 +827,7 @@ const route=()=>{
   const id=views.some(v=>v.id===h)?h:'lesson-1';
   drawNav(id);
   if(id.startsWith('lesson-')){const l=L[+id.split('-')[1]-1];lessonView(l)}
-  else if(id==='numbers')numbersView();else testView();
+  else if(id==='numbers')numbersView();else if(id==='review')reviewView();else testView();
 };
 addEventListener('hashchange',()=>{tab='vocab';route();scrollTo({top:0})});
 route();

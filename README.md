@@ -14,7 +14,7 @@ For each of the 15 lessons:
 - **Writing**: draw each character stroke by stroke; strokes and stroke order are checked.
 - **Flashcards**.
 
-There is also a **Numbers** page (0–100, 二 vs 两, tone changes of 一, a number trainer) and a **final test** covering all 15 lessons. Best scores are saved in the browser.
+There is a **Smart review** page (spaced repetition: words you miss come back sooner, words you know come back later, with mastery per lesson, your weakest words and a way to copy your progress to another device), a **Numbers** page (0–100, 二 vs 两, tone changes of 一, a number trainer) and a **final test** covering all 15 lessons. Best scores are saved in the browser.
 
 ## Adding your own pictures
 
