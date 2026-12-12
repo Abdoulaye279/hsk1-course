@@ -35,4 +35,4 @@ Put one image per word in the `images/` folder, named with the word's characters
 - Audio: generated with sherpa-onnx (matcha-icefall-zh-baker model).
 - Stroke animation and checking: [Hanzi Writer](https://hanziwriter.org) by David Chanin, MIT licence (`LICENSE-hanzi-writer-MIT.txt`).
 - Stroke data: Hanzi Writer data, derived from the Make Me a Hanzi project and Arphic fonts, Arphic Public License (`LICENSE-stroke-data-ARPHICPL.txt`).
-- Pictograms: your system's emoji font.
+- Illustrations: drawn for this site (original). Other pictograms: your system emoji font.
