@@ -1104,10 +1104,10 @@ const notesView=()=>{
   </details>
   <div class="nlay"><aside class="nlist"><button class="btn" id="nnew" style="width:100%">+ New note</button><div id="nl"></div></aside>
   <section class="ned"><input id="nti" class="ans" placeholder="Title" style="width:100%;font-size:18px;font-weight:700" autocomplete="off">
-   <div class="cbar" id="cb" aria-live="polite"></div>
-   <textarea id="ntx" class="ans" style="width:100%;min-height:320px;font-size:20px;line-height:1.6" placeholder="Start typing: wo3 xue2xi2 han4yu3" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
    <div class="row" style="margin-top:6px"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="npv" ${store.npv===false?'':'checked'} style="width:22px;height:22px"> Show the note with pinyin</label></div>
    <div class="pyv" id="pyv" aria-live="polite"></div>
+   <div class="cbar" id="cb" aria-live="polite"></div>
+   <textarea id="ntx" class="ans" style="width:100%;min-height:320px;font-size:20px;line-height:1.6" placeholder="Start typing: wo3 xue2xi2 han4yu3" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
    <div class="pbar">${'，。？！、：；“”（）'.split('').map(p=>`<button type="button" class="chip zh" data-pu="${p}">${p}</button>`).join('')}</div>
    <div class="row"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="nam" ${store.nam===false?'':'checked'} style="width:22px;height:22px"> Turn tone numbers into tone marks</label></div>
    <div class="row"><button class="btn ghost" id="ncp">Copy note</button><button class="btn ghost" id="ncpp">Copy with pinyin</button><button class="btn ghost" id="nsp">▶ Read Chinese aloud</button><button class="btn ghost" id="ndl">Delete note</button><span id="nst" style="color:var(--soft);align-self:center;font-size:14px"></span></div>
