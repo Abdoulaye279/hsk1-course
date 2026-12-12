@@ -1160,6 +1160,8 @@ const applyFixes=t=>{let r=t;RULES.forEach(([re,to,why,f])=>{if(f)return;re.last
 
 let ENM=null;const enMap=()=>{if(ENM&&ENM.full===!!FD)return ENM;const m=new Map();allV.forEach(v=>{const z=v[0].replace(/[^\u4e00-\u9fff]/g,'');if(z&&!m.has(z))m.set(z,v[2])});myw().forEach(w=>m.set(w[0],w[2]));XP.forEach(x=>m.set(x[0],x[2]));if(FD)for(let i=0;i<FD.z.length;i++)if(!m.has(FD.z[i]))m.set(FD.z[i],FD.e[i]);if(CIN)for(const c in CIN)if(!m.has(c)&&CIN[c].d)m.set(c,CIN[c].d);ENM=m;m.full=!!FD;return m};
 const noteWords=text=>{const pm=pyMap(),em=enMap(),seen=new Set(),out=[];(text.match(/[\u4e00-\u9fff]+/g)||[]).forEach(r=>segPy(r).forEach(([w])=>{if(seen.has(w)||PART[w]!==undefined)return;seen.add(w);const py=pm.get(w),en=em.get(w);if(py&&en)out.push([w,py,short(en)||en])}));return out};
+// adds a note's words that are not in the lessons yet to My words (My class + Smart review); returns how many
+const addNoteToMy=text=>{const known=new Set(allV.map(v=>v[0]));let n=0;noteWords(text).forEach(v=>{if(!known.has(v[0])&&!myw().some(w=>w[0]===v[0])){const w=[v[0],v[1],v[2],Date.now()];myw().push(w);addMyWordToData(w);n++}});if(n){DIC=null;SIX=null;PYW=null;ENM=null;save()}return n};
 const noteSentences=text=>text.split(/[。？！?!\n]+/).map(t=>t.replace(/[^\u4e00-\u9fff]/g,'')).filter(t=>t.length>=4&&t.length<=20).map(t=>{const sg=segPy(t);return {w:sg.map(x=>x[0]),en:glossOf(sg.map(x=>x[0]),sg.map(x=>enMap().get(x[0])||''))}}).filter(x=>x.w.length>=3);
 const noteQs=(words,sents)=>{const pool=[...words,...allV];const qs=[];words.forEach(v=>{const ks=['mean','rev'].concat(toneOK(v)?['tone','typ']:[]).concat(AU[v[0]]?['listen']:[]);const k=ks[Math.floor(Math.random()*ks.length)];const q=k==='typ'?typeQs([v],1)[0]:mc(k,v,pool);if(!q)return;q.srs=v[0];q.tag='From my note · '+q.tag;qs.push(q)});
   sh(sents).slice(0,4).forEach(x=>qs.push({type:'order',tag:'From my note · word order',words:x.w,en:x.en}));return sh(qs)};
@@ -1220,6 +1222,8 @@ const notesView=()=>{
   const cur=()=>N.find(n=>n.id===curId);
   const list=()=>{nl.innerHTML=N.length?N.slice().sort((a,b)=>b.t-a.t).map(n=>`<button class="nli ${n.id===curId?'on':''}" data-id="${n.id}"><b>${(n.title||'Untitled').replace(/</g,'&lt;')}</b><small>${new Date(n.t).toLocaleDateString()}</small></button>`).join(''):'<p style="color:var(--soft)">No notes yet.</p>';nl.querySelectorAll('.nli').forEach(b=>b.onclick=()=>{curId=b.dataset.id;store.ncur=curId;save();load()})};
   const load=()=>{const n=cur();ti.value=n?n.title:'';tx.value=n?n.body:'';ti.disabled=tx.disabled=!n;cb.innerHTML='';list();if(typeof pv==='function')pv()};
+  const autoAdd=()=>{const n=addNoteToMy(tx.value);if(n){st.textContent=`Saved · ${n} new word${n>1?'s':''} added to My class`}};
+  tx.addEventListener('blur',autoAdd);addEventListener('hashchange',autoAdd,{once:true});addEventListener('pagehide',autoAdd);
   let tm=null;const persist=()=>{if(typeof pvSoon==='function')pvSoon();const n=cur();if(!n)return;n.title=ti.value;n.body=tx.value;n.t=Date.now();clearTimeout(tm);st.textContent='Saving…';tm=setTimeout(()=>{save();st.textContent='Saved';list()},500)};
   $('#nnew').onclick=()=>{const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),title:'Class '+new Date().toLocaleDateString(),body:''};N.push(n);curId=n.id;store.ncur=n.id;save();load();tx.focus()};
   ti.oninput=persist;
