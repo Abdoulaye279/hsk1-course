@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HSK 1 revision</title>
-<meta name="claude:search" content="An interactive revision page for HSK 1, all 15 lessons: vocabulary with characters, pinyin and meaning, grammar with examples, pronunciation and characters to write. Each lesson has exercises: meaning, picture and tone quizzes, listening, pinyin dictation, character writing with stroke order, fill-in-the-blank, sentence building, translation and flashcards, plus a numbers trainer and a final test. Red and white study-app look with large Chinese characters.">
+<meta name="claude:search" content="An interactive revision page for HSK 1, all 15 lessons: vocabulary with characters, pinyin and meaning, grammar with examples, pronunciation and characters to write. Each lesson has exercises: meaning, picture and tone quizzes, listening, pinyin dictation, character writing with stroke order, fill-in-the-blank, sentence building, translation and flashcards, plus a numbers trainer and a final test with a choice of lessons. Red and white study-app look with large Chinese characters.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&family=Inter:wght@400;600;800&display=swap">
 <style>
@@ -98,6 +98,8 @@ h4{font-size:18px;margin:22px 0 6px}
 .hz{width:min(300px,100%);aspect-ratio:1;margin:6px auto 0;border:2px solid var(--red);border-radius:6px;touch-action:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%23b9adb1' stroke-width='.4' stroke-dasharray='2 2' opacity='.7'%3E%3Cpath d='M0 0L100 100M100 0L0 100M50 0V100M0 50H100'/%3E%3C/g%3E%3C/svg%3E") center/100% 100%}
 .wp{text-align:center}.wp .py{font-size:30px;font-weight:800;color:var(--red)}.wp .mn{color:var(--soft)}.wp .ctx{font-size:22px;margin-top:4px}
 .reading{outline:3px solid var(--red)!important;outline-offset:2px;border-radius:12px;background:color-mix(in srgb,var(--red) 7%,transparent)}
+.tsel{display:flex;flex-wrap:wrap;gap:12px}.tsel label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.sel{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:150px}
 .note{background:var(--red2);border-radius:14px;padding:12px 16px;margin:12px 0}
 </style>
 
@@ -485,7 +487,7 @@ const EX=[
 const exMenu=(pane,l)=>{
   pane.innerHTML=`<p>Pick an exercise, or do <b>All in one</b> for a full lesson test. Your best "All in one" score is saved.</p>
   <div class="exlist">${EX.map(e=>`<button data-ex="${e[0]}"><b>${e[1]}</b><span>${e[2]}</span></button>`).join('')}<button data-ex="all" style="border-color:var(--red)"><b>All in one</b><span>A mix of every exercise type</span></button></div><div id="run"></div>`;
-  pane.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const qs=build(b.dataset.ex,l);run($('#run'),qs,b.dataset.ex==='all'?'l'+l.n:null);$('#run').scrollIntoView({block:'start'})});
+  pane.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const g=()=>build(b.dataset.ex,l);run($('#run'),g(),b.dataset.ex==='all'?'l'+l.n:null,g);$('#run').scrollIntoView({block:'start'})});
 };
 
 const mc=(kind,v,pool)=>{
@@ -496,6 +498,27 @@ const mc=(kind,v,pool)=>{
   if(kind==='pic'){const o=[];const seen=new Set([PIC[v[0]]]);for(const x of sh(pool.filter(x=>PIC[x[0]]&&x[0]!==v[0]))){if(!seen.has(PIC[x[0]])){seen.add(PIC[x[0]]);o.push(x[0])}if(o.length===3)break}return{type:'mc',tag:'Pictures',picw:v[0],opts:sh([v[0],...o]),ans:v[0],zhOpts:1,listenAfter:v[0]}}
   if(kind==='dict'){let d=toneVar(v[1]);if(!d||d.length<2)d=others.slice(0,3).map(x=>x[1]);return{type:'mc',tag:'Dictation',ask:'Which pinyin did you hear?',listen:v[0],opts:sh([v[1],...d.slice(0,3)]),ans:v[1]}}
   if(kind==='tone'){let d=toneVar(v[1]);if(!d||d.length<2)d=others.slice(0,3).map(x=>x[1]);return{type:'mc',tag:'Pinyin & tones',prompt:v[0],big:1,opts:sh([v[1],...d.slice(0,3)]),ans:v[1]}}
+};
+const seenN=k=>(store.seen&&store.seen[k])||0;
+const fresh=(arr,n,key)=>arr.map(x=>[seenN(key(x))+Math.random()*.9,x]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(p=>p[1]);
+const markSeen=qs=>{store.seen=store.seen||{};qs.forEach(q=>(q.keys||[]).forEach(k=>{store.seen[k]=(store.seen[k]||0)+1}));save()};
+const vq=(v,pool)=>{const ks=['mean','rev','tone','listen','dict'].concat(PIC[v[0]]?['pic']:[]);const k=fresh(ks,1,x=>x+':'+v[0])[0];const pp=k==='pic'?pool.filter(x=>PIC[x[0]]):pool;const q=mc(k,v,pp.length>=4?pp:allV.filter(x=>k!=='pic'||PIC[x[0]]));q.keys=['w:'+v[0],k+':'+v[0]];return q};
+const mixTest=(Ls,n)=>{
+  const multi=Ls.length>1,tg=l=>multi?' · L'+l.n:'';
+  const voc=Ls.flatMap(l=>l.v.map(v=>[...v,l.n]));
+  const pool=voc.length>=8?voc:[...voc,...allV];
+  const nV=Math.round(n*.5),nD=Math.max(1,Math.round(n*.07)),nF=Math.round(n*.23),nO=Math.round(n*.13),nT=Math.max(1,n-nV-nD-nF-nO);
+  const exs=Ls.flatMap(l=>l.g.flatMap(g=>g.ex));
+  const fb=Ls.flatMap(l=>l.fb.map(x=>({type:'mc',tag:'Fill the gap'+tg(l),prompt:x[0],opts:sh(x[1]),ans:x[1][x[2]],hint:x[3],zhOpts:1,keys:['fb:'+x[0]]})));
+  const wo=Ls.flatMap(l=>l.wo.map(x=>({type:'order',tag:'Word order'+tg(l),words:x[0],en:x[1],keys:['wo:'+x[0].join('')]})));
+  const tr=Ls.flatMap(l=>l.tr.map(x=>({type:'trans',tag:'Translate'+tg(l),en:x[0],zh:x[1],py:x[2],keys:['tr:'+x[1]]})));
+  const k0=q=>q.keys[0];
+  const parts=[
+    ...fresh(exs,nD,e=>'ds:'+e[0]).map(e=>{const q=mc('dict',e,pool);q.keys=['ds:'+e[0]];return q}),
+    ...fresh(fb,nF,k0),...fresh(wo,nO,k0),...fresh(tr,nT,k0)];
+  const words=fresh(voc,Math.min(voc.length,nV+Math.max(0,n-nV-parts.length)),v=>'w:'+v[0]);
+  const qs=sh([...words.map(v=>{const q=vq(v,pool);if(multi)q.tag+=' · L'+v[3];return q}),...parts]).slice(0,n);
+  markSeen(qs);return qs;
 };
 const build=(k,l)=>{
   const pool=l.v.length>=6?l.v:allV;
@@ -512,12 +535,10 @@ const build=(k,l)=>{
   if(k==='pic')return pv.map(v=>mc('pic',v,picPool));
   if(k==='dict')return sh([...voc.map(v=>mc('dict',v,wide)),...exs.slice(0,5).map(e=>mc('dict',e,wide))]);
   if(['mean','rev','tone','listen'].includes(k))return voc.map(v=>mc(k,v,wide));
-  const kinds=['mean','rev','tone','listen','dict'];
-  const v=voc.slice(0,Math.min(10,voc.length)).map((x,i)=>mc(kinds[i%5],x,wide));
-  return [...v,...pv.slice(0,2).map(x=>mc('pic',x,picPool)),mc('dict',exs[0],wide),...sh(f).slice(0,3),...sh(o).slice(0,2),...sh(t).slice(0,1)];
+  return mixTest([l],16);
 };
 
-const run=(el,qs,key)=>{
+const run=(el,qs,key,gen)=>{
   let i=0,score=0,counted=0;
   const show=()=>{
     if(i>=qs.length){
@@ -526,7 +547,7 @@ const run=(el,qs,key)=>{
       el.innerHTML=`<div class="q"><div class="score"><b>${pct}%</b><span>${score} / ${counted} correct</span></div>
       <p>${pct>=90?'Excellent! 太好了！':pct>=70?'Good work. Review the ones you missed.':'Keep going — look at the Vocabulary and Grammar tabs, then try again.'}</p>
       <div class="row"><button class="btn" id="again">Try again</button></div></div>`;
-      $('#again').onclick=()=>run(el,sh(qs),key);
+      $('#again').onclick=()=>gen?run(el,gen(),key,gen):run(el,sh(qs),key);
       if(key){const b=document.querySelector('.best b');if(b)b.textContent=store[key]+'%'}
       return;
     }
@@ -666,19 +687,24 @@ const numRun=(el,mode)=>{
 
 /* FINAL TEST */
 const testView=()=>{
-  app.innerHTML=`<section class="hero" style="padding-bottom:18px"><div class="num">1–15</div><div><h2>${S('考试','han')}</h2><div class="py">kǎoshì</div><div class="en">Final test: 32 questions from all 15 lessons</div></div><div class="best">Best score<b>${store.test!=null?store.test+'%':'—'}</b></div></section>
-  <p>A mix of vocabulary, pictures, tones, listening, dictation, grammar gaps, word order and translation from lessons 1 to 15.</p>
+  const tr=store.trange||{a:1,b:15,n:30};
+  const opt=(sel)=>L.map(l=>`<option value="${l.n}" ${l.n===sel?'selected':''}>Lesson ${l.n} · ${l.zh}</option>`).join('');
+  app.innerHTML=`<section class="hero" style="padding-bottom:18px"><div class="num" id="tnum"></div><div><h2>${S('考试','han')}</h2><div class="py">kǎoshì</div><div class="en">Test: choose the lessons and the number of questions</div></div><div class="best">Best score<b id="tbest">—</b></div></section>
+  <div class="g"><div class="tsel">
+   <label for="tf">From<select class="sel" id="tf">${opt(tr.a)}</select></label>
+   <label for="tt">To<select class="sel" id="tt">${opt(tr.b)}</select></label>
+   <label for="tn">Questions<select class="sel" id="tn">${[10,20,30,40,50].map(x=>`<option ${x===tr.n?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <div class="row" style="margin-top:6px">${[[1,15,'All'],[1,5,'1–5'],[6,10,'6–10'],[11,15,'11–15']].map(p=>`<button class="chip" data-p="${p[0]}-${p[1]}">${p[2]}</button>`).join('')}</div>
+   <p style="color:var(--soft);margin:12px 0 0">Each new test picks first the words and sentences you have seen least, and changes the question type for each word, so tests don't repeat. <button class="chip" id="rs" style="margin-left:4px">Reset history</button></p></div>
+  <p>A mix of vocabulary, pictures, tones, listening, dictation, grammar gaps, word order and translation.</p>
   <div class="row"><button class="btn" id="start">Start the test</button></div><div id="run"></div>`;
-  $('#start').onclick=()=>{
-    const kinds=['mean','rev','tone','listen','dict'];
-    const v=sh(allV).slice(0,15).map((x,i)=>mc(kinds[i%5],x,allV));
-    const d=sh(L.flatMap(l=>l.g.flatMap(g=>g.ex))).slice(0,2).map(e=>mc('dict',e,allV));
-    const pa=allV.filter(x=>PIC[x[0]]);d.push(...sh(pa).slice(0,2).map(x=>mc('pic',x,pa)));
-    const f=sh(L.flatMap(l=>l.fb.map(x=>({type:'mc',tag:'Fill the gap · L'+l.n,prompt:x[0],opts:sh(x[1]),ans:x[1][x[2]],hint:x[3],zhOpts:1})))).slice(0,7);
-    const o=sh(L.flatMap(l=>l.wo.map(x=>({type:'order',tag:'Word order · L'+l.n,words:x[0],en:x[1]})))).slice(0,4);
-    const t=sh(L.flatMap(l=>l.tr.map(x=>({type:'trans',tag:'Translate · L'+l.n,en:x[0],zh:x[1],py:x[2]})))).slice(0,2);
-    $('#start').remove();run($('#run'),sh([...v,...d,...f,...o,...t]),'test');
-  };
+  const tf=$('#tf'),tt=$('#tt'),tn=$('#tn');
+  const key=()=>{const a=+tf.value,b=+tt.value;return a===1&&b===15?'test':'t'+a+'-'+b};
+  const upd=()=>{let a=+tf.value,b=+tt.value;if(a>b){[a,b]=[b,a];tf.value=a;tt.value=b}store.trange={a,b,n:+tn.value};save();$('#tnum').textContent=a===b?a:a+'–'+b;const k=key();$('#tbest').textContent=store[k]!=null?store[k]+'%':'—'};
+  [tf,tt,tn].forEach(x=>x.onchange=upd);upd();
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.p.split('-');tf.value=a;tt.value=c;upd()});
+  $('#rs').onclick=e=>{store.seen={};save();e.target.textContent='History cleared'};
+  $('#start').onclick=()=>{upd();const Ls=L.filter(l=>l.n>=+tf.value&&l.n<=+tt.value);const k=key(),n=+tn.value,g=()=>mixTest(Ls,n);run($('#run'),g(),k,g);$('#run').scrollIntoView({block:'start'})};
 };
 
 const route=()=>{
