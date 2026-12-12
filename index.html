@@ -1161,6 +1161,13 @@ const applyFixes=t=>{let r=t;RULES.forEach(([re,to,why,f])=>{if(f)return;re.last
 let ENM=null;const enMap=()=>{if(ENM&&ENM.full===!!FD)return ENM;const m=new Map();allV.forEach(v=>{const z=v[0].replace(/[^\u4e00-\u9fff]/g,'');if(z&&!m.has(z))m.set(z,v[2])});myw().forEach(w=>m.set(w[0],w[2]));XP.forEach(x=>m.set(x[0],x[2]));if(FD)for(let i=0;i<FD.z.length;i++)if(!m.has(FD.z[i]))m.set(FD.z[i],FD.e[i]);if(CIN)for(const c in CIN)if(!m.has(c)&&CIN[c].d)m.set(c,CIN[c].d);ENM=m;m.full=!!FD;return m};
 const noteWords=text=>{const pm=pyMap(),em=enMap(),seen=new Set(),out=[];(text.match(/[\u4e00-\u9fff]+/g)||[]).forEach(r=>segPy(r).forEach(([w])=>{if(seen.has(w)||PART[w]!==undefined)return;seen.add(w);const py=pm.get(w),en=em.get(w);if(py&&en)out.push([w,py,short(en)||en])}));return out};
 // adds a note's words that are not in the lessons yet to My words (My class + Smart review); returns how many
+const pyEq=t=>numToMarks(String(t||'').replace(/v/g,'ü')).normalize('NFC').toLowerCase().replace(/[\s'·-]/g,'');
+// dictionary readings of a word (site words first, then the full dictionary)
+// closest real pinyin for a misspelling: one swap / missing / extra / wrong letter, picks the most frequent word
+let FBI=null;const pyFix=q=>{if(!FD)return null;if(!FBI){FBI=new Map();FD.b.forEach((b,i)=>{if(!FBI.has(b))FBI.set(b,i)})}q=q.toLowerCase().replace(/[^a-zü]/g,'').replace(/ü/g,'v');if(!q||FBI.has(q))return null;
+  const L='abcdefghijklmnopqrstuvwxyz',V=new Set();for(let i=0;i<=q.length;i++){for(const c of L){V.add(q.slice(0,i)+c+q.slice(i));if(i<q.length)V.add(q.slice(0,i)+c+q.slice(i+1))}if(i<q.length)V.add(q.slice(0,i)+q.slice(i+1));if(i<q.length-1)V.add(q.slice(0,i)+q[i+1]+q[i]+q.slice(i+2))}
+  let best=null,bi=1e9;V.forEach(v=>{const i=FBI.get(v);if(i!==undefined&&i<bi){bi=i;best=v}});return best};
+const readings=h=>{const r=[];dic().forEach(d=>{if(d.e[0]===h&&!r.includes(d.e[1]))r.push(d.e[1])});if(FD)for(let i=0;i<FD.z.length;i++)if(FD.z[i]===h){const y=numToMarks(FD.k[i]);if(!r.includes(y))r.push(y)}return r};
 const addNoteToMy=text=>{const known=new Set(allV.map(v=>v[0]));let n=0;noteWords(text).forEach(v=>{if(!known.has(v[0])&&!myw().some(w=>w[0]===v[0])){const w=[v[0],v[1],v[2],Date.now()];myw().push(w);addMyWordToData(w);n++}});if(n){DIC=null;SIX=null;PYW=null;ENM=null;save()}return n};
 const noteSentences=text=>text.split(/[。？！?!\n]+/).map(t=>t.replace(/[^\u4e00-\u9fff]/g,'')).filter(t=>t.length>=4&&t.length<=20).map(t=>{const sg=segPy(t);return {w:sg.map(x=>x[0]),en:glossOf(sg.map(x=>x[0]),sg.map(x=>enMap().get(x[0])||''))}}).filter(x=>x.w.length>=3);
 const noteQs=(words,sents)=>{const pool=[...words,...allV];const qs=[];words.forEach(v=>{const ks=['mean','rev'].concat(toneOK(v)?['tone','typ']:[]).concat(AU[v[0]]?['listen']:[]);const k=ks[Math.floor(Math.random()*ks.length)];const q=k==='typ'?typeQs([v],1)[0]:mc(k,v,pool);if(!q)return;q.srs=v[0];q.tag='From my note · '+q.tag;qs.push(q)});
@@ -1216,7 +1223,7 @@ const notesView=()=>{
   </section></div>
   <div id="nex"></div>
   <h3>My words</h3><p style="color:var(--soft);margin-top:0">Save words from your notes: they join the <a href="#my-class">My class</a> lesson, its exercises and the Smart review.</p>
-  <form class="g mwf" id="mwf"><label>Characters<input id="mwh" class="ans zh" required autocomplete="off"></label><label>Pinyin (numbers OK)<input id="mwp" class="ans" required autocomplete="off" autocapitalize="off"></label><label>Meaning<input id="mwm" class="ans" required autocomplete="off"></label><button class="btn">Save word</button></form><div class="cands" id="mwc" style="display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px"></div>
+  <form class="g mwf" id="mwf"><label>Characters<input id="mwh" class="ans zh" required autocomplete="off"></label><label>Pinyin (numbers OK)<input id="mwp" class="ans" required autocomplete="off" autocapitalize="off"></label><label>Meaning<input id="mwm" class="ans" required autocomplete="off"></label><button class="btn">Save word</button></form><div class="fb" id="mwfb" style="margin:-4px 0 8px"></div><div class="cands" id="mwc" style="display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 10px"></div>
   <div class="vgrid" id="mwl"></div>`;
   const nl=$('#nl'),ti=$('#nti'),tx=$('#ntx'),cb=$('#cb'),st=$('#nst');
   const cur=()=>N.find(n=>n.id===curId);
@@ -1288,10 +1295,11 @@ const notesView=()=>{
     $('#mwl').querySelectorAll('[data-del]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const w=W.splice(+b.dataset.del,1)[0];const i=MC.v.findIndex(x=>x[0]===w[0]&&x[2]===w[2]);if(i>=0&&i>=25)MC.v.splice(i,1);save();words()})};
   {// pinyin → characters + meaning, from the dictionary; the user can pick another match or type over it
    const P=$('#mwp'),H=$('#mwh'),M=$('#mwm'),C=$('#mwc');let auto={h:'',m:''},t=null;
-   const fill=e=>{if(!H.value||H.value===auto.h)H.value=e[0];if(!M.value||M.value===auto.m)M.value=short(e[2])||e[2];auto={h:H.value,m:M.value}};
-   const go=()=>{const q=P.value.trim().replace(/\s+/g,'');if(!q){C.innerHTML='';return}const cs=cands(q,7);C.innerHTML=cs.map((e,k)=>`<button type="button" class="chip" data-k="${k}"><span class="zh">${e[0]}</span> <small>${esc(short(e[2])||'')}</small></button>`).join('');C.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{auto={h:H.value,m:M.value};fill(cs[+b.dataset.k])});if(cs[0])fill(cs[0])};
+   const F=$('#mwfb');let sel=null;const fixPy=()=>{if(sel&&H.value===sel[0]&&pyEq(P.value)!==pyEq(sel[1])){F.className='fb ok';F.textContent=`Pinyin corrected: ${P.value.trim()} → ${sel[1]}`;P.value=sel[1]}};P.addEventListener('blur',fixPy);
+   const fill=e=>{sel=e;F.textContent='';if(!H.value||H.value===auto.h)H.value=e[0];if(!M.value||M.value===auto.m)M.value=short(e[2])||e[2];auto={h:H.value,m:M.value}};
+   const go=()=>{F.textContent='';sel=null;const q=P.value.trim().replace(/\s+/g,'');if(!q){C.innerHTML='';return}let cs=cands(q,7);if(!cs.length){const f=pyFix(q);if(f)cs=cands(f,7)}C.innerHTML=cs.map((e,k)=>`<button type="button" class="chip" data-k="${k}"><span class="zh">${e[0]}</span> <small>${esc(short(e[2])||'')}</small></button>`).join('');C.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{auto={h:H.value,m:M.value};fill(cs[+b.dataset.k]);fixPy()});if(cs[0])fill(cs[0])};
    P.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{go();loadFD(go)},250)});}
-  $('#mwf').onsubmit=e=>{e.preventDefault();$('#mwc').innerHTML='';const h=$('#mwh').value.trim(),p=numToMarks($('#mwp').value.trim().replace(/v/g,'ü')),m=$('#mwm').value.trim();if(!h||!p||!m)return;const w=[h,p,m,Date.now()];myw().push(w);addMyWordToData(w);DIC=null;save();e.target.reset();words()};
+  $('#mwf').onsubmit=e=>{e.preventDefault();$('#mwc').innerHTML='';const h=$('#mwh').value.trim();let p=numToMarks($('#mwp').value.trim().replace(/v/g,'ü')),m=$('#mwm').value.trim();if(!h||!p||!m)return;const rd=readings(h),fb=$('#mwfb');fb.textContent='';if(rd.length&&!rd.some(y=>pyEq(y)===pyEq(p))){fb.className='fb ok';fb.textContent=`Pinyin corrected: ${p} → ${rd[0]}`;p=rd[0]}else p=p.toLowerCase()===p?p:(rd.find(y=>pyEq(y)===pyEq(p))||p);const w=[h,p,m,Date.now()];myw().push(w);addMyWordToData(w);DIC=null;save();e.target.reset();words()};
   words();load();
 };
 
