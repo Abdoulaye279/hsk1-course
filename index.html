@@ -1189,9 +1189,12 @@ const RULES=[
  [/吗([。.])/g,'吗？','A 吗 question ends with ？.'],
  [/([\u4e00-\u9fff])\?/g,'$1？','Use the Chinese question mark ？.'],
  [/([\u4e00-\u9fff]),/g,'$1，','Use the Chinese comma ，.'],
- [/([\u4e00-\u9fff])\.(?!\d)/g,'$1。','Use the Chinese full stop 。.']];
-const corrections=t=>{const out=[];RULES.forEach(([re,to,why])=>{re.lastIndex=0;let m;while((m=re.exec(t))){const from=m[0],fix=from.replace(new RegExp(re.source,re.flags.replace('g','')),to);if(fix!==from)out.push({i:m.index,from,fix,why});if(!re.global)break}});return out.sort((a,b)=>a.i-b.i)};
-const applyFixes=t=>{let r=t;RULES.forEach(([re,to])=>{re.lastIndex=0;r=r.replace(re,to)});return r};
+ [/([\u4e00-\u9fff])\.(?!\d)/g,'$1。','Use the Chinese full stop 。.'],
+ [/((?:什么|谁|哪儿|哪|几|多少|怎么样|怎么)[^。？！?!.\n]*)[。.]/g,'$1？','A sentence with a question word (什么, 谁, 哪, 几, 多少, 怎么) is a question: end it with ？.'],
+ [/我(叫什么名字|是哪国人|今年多大|今年几岁|几岁|多大|是谁)/g,'你$1','You are asking about yourself: to ask the other person, use 你 (你叫什么名字？).','hint'],
+ [/他(叫什么名字)(?=[？?])/g,'他$1','',"skip"]];
+const corrections=t=>{const out=[];RULES.forEach(([re,to,why,f])=>{if(f==='skip')return;re.lastIndex=0;let m;while((m=re.exec(t))){const from=m[0],fix=from.replace(new RegExp(re.source,re.flags.replace('g','')),to);if(fix!==from)out.push({i:m.index,from,fix,why,hint:f==='hint'});if(!re.global)break}});const res=[];out.forEach(f=>{if(!res.some(r=>f.i<r.i+r.from.length&&r.i<f.i+f.from.length))res.push(f)});return res.sort((a,b)=>a.i-b.i)};
+const applyFixes=t=>{let r=t;RULES.forEach(([re,to,why,f])=>{if(f)return;re.lastIndex=0;r=r.replace(re,to)});return r};
 
 let ENM=null;const enMap=()=>{if(ENM&&ENM.full===!!FD)return ENM;const m=new Map();allV.forEach(v=>{const z=v[0].replace(/[^\u4e00-\u9fff]/g,'');if(z&&!m.has(z))m.set(z,v[2])});myw().forEach(w=>m.set(w[0],w[2]));XP.forEach(x=>m.set(x[0],x[2]));if(FD)for(let i=0;i<FD.z.length;i++)if(!m.has(FD.z[i]))m.set(FD.z[i],FD.e[i]);if(CIN)for(const c in CIN)if(!m.has(c)&&CIN[c].d)m.set(c,CIN[c].d);ENM=m;m.full=!!FD;return m};
 const noteWords=text=>{const pm=pyMap(),em=enMap(),seen=new Set(),out=[];(text.match(/[\u4e00-\u9fff]+/g)||[]).forEach(r=>segPy(r).forEach(([w])=>{if(seen.has(w)||PART[w]!==undefined)return;seen.add(w);const py=pm.get(w),en=em.get(w);if(py&&en)out.push([w,py,short(en)||en])}));return out};
@@ -1293,7 +1296,7 @@ const notesView=()=>{
    hb.onclick=()=>{hp.hidden=!hp.hidden;hb.setAttribute('aria-expanded',String(!hp.hidden));store.hwo=!hp.hidden;save();if(!hp.hidden){if(!cv)setup();loadHWM(guess)}};
    $q('#hwu').onclick=()=>{S.pop();redraw();guess()};$q('#hwx').onclick=()=>{S=[];redraw();guess()};
    if(store.hwo){hp.hidden=false;hb.setAttribute('aria-expanded','true');requestAnimationFrame(()=>{setup();loadHWM(guess)})}}
-  const fixes=()=>{const b=fixBox();if(!b)return;const list=corrections(tx.value);b.innerHTML=list.length?`<div class="g fixg"><h4 style="margin:0 0 6px;color:var(--ink)">Check these (${list.length})</h4>${list.map((f,k)=>`<div class="fxr"><span class="zh"><s>${esc(f.from)}</s> → <b>${esc(f.fix)}</b></span><small>${f.why}</small><button type="button" class="chip" data-fx="${k}">Fix</button></div>`).join('')}<div class="row"><button type="button" class="btn ghost" id="fxa">Fix all</button></div></div>`:'';
+  const fixes=()=>{const b=fixBox();if(!b)return;const list=corrections(tx.value);b.innerHTML=list.length?`<div class="g fixg"><h4 style="margin:0 0 6px;color:var(--ink)">Check these (${list.length})</h4>${list.map((f,k)=>`<div class="fxr"><span class="zh"><s>${esc(f.from)}</s> → <b>${esc(f.fix)}</b></span><small>${f.hint?'<b style="color:var(--gold)">Suggestion · </b>':''}${f.why}</small><button type="button" class="chip" data-fx="${k}">${f.hint?'Change':'Fix'}</button></div>`).join('')}<div class="row"><button type="button" class="btn ghost" id="fxa">Fix all</button></div></div>`:'';
     b.querySelectorAll('[data-fx]').forEach(x=>x.onclick=()=>{const f=list[+x.dataset.fx];const v=tx.value;if(v.substr(f.i,f.from.length)===f.from){tx.value=v.slice(0,f.i)+f.fix+v.slice(f.i+f.from.length);persist();fixes()}});
     const fa=$q('#fxa');if(fa)fa.onclick=()=>{tx.value=applyFixes(tx.value);persist();fixes()}};
   const autoFix=()=>{if(!$q('#nac')||!$q('#nac').checked)return;const c=tx.selectionStart,v=tx.value;const nv=applyFixes(v.slice(0,c));if(nv!==v.slice(0,c)){tx.value=nv+v.slice(c);tx.setSelectionRange(nv.length,nv.length);st.textContent='Auto-corrected';persist()}};
