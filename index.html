@@ -138,7 +138,7 @@ h4{font-size:18px;margin:22px 0 6px}
 textarea.ans{resize:vertical;font-family:Inter,"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif}
 .pyv{margin-top:10px;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;background:var(--card);font-size:calc(24px*var(--hz,1));line-height:2.4;font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;overflow-wrap:anywhere}.pyv rt{font-family:Inter,sans-serif;font-size:13px;color:var(--red);font-weight:600;letter-spacing:0}.pyv .sp{font-size:8px}.pyv ruby{margin:0 1px;ruby-align:center}
 .how h4{margin:14px 0 4px;color:var(--red)}.how ul{margin:4px 0;padding-left:20px}.how summary{cursor:pointer;font-size:18px}kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:14px;background:var(--bg)}
-.cd.whole{flex-direction:row;gap:8px;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}.cd.whole .zh{font-size:20px}
+.cd.whole{flex-direction:row;gap:8px;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}.cd.whole .zh{font-size:20px}.cd.whole .wpy{font-size:18px;font-weight:700;color:var(--red)}.cd.whole.wz{border-color:var(--line);background:var(--card)}
 .fixg{margin:8px 0}.fxr{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.fxr .zh{font-size:20px}.fxr small{color:var(--soft)}.fxr s{color:var(--bad)}.fxr b{color:var(--ok)}@media(max-width:600px){.fxr{grid-template-columns:minmax(0,1fr) auto}.fxr small{grid-column:1/-1;order:3}}
 .pbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pbar .chip{min-width:44px;font-size:18px}.cd.first{border-color:var(--red)}.cd.more{justify-content:center;color:var(--soft);font-weight:700}
 .note{background:var(--red2);border-radius:14px;padding:12px 16px;margin:12px 0}
@@ -1077,18 +1077,18 @@ const cands=(tok,max=60)=>{if(!tok)return [];const {hasT,q,qb}=qOf(tok);const se
 /* WHOLE-SENTENCE CONVERSION + AUTO-CORRECTION */
 let FDI=null;const fdIndex=()=>{if(FDI||!FD)return FDI;FDI=new Map();for(let i=0;i<FD.k.length;i++){const sy=FD.k[i].match(/[a-z]+?[1-4]|[a-z]+$/g);if(!sy)continue;const b=sy.map(x=>x.replace(/[1-4]/,'')),t=sy.map(x=>{const m=x.match(/[1-4]/);return m?+m[0]:5});if(b.join('')!==FD.b[i])continue;const l=FDI.get(b[0]);const e=[i,b,t];if(l)l.push(e);else FDI.set(b[0],[e])}return FDI};
 let SPH=null;const sitePh=()=>{if(SPH)return SPH;SPH=new Set();const texts=[...[...L,MC].flatMap(l=>[...l.g.flatMap(g=>g.ex.map(e=>e[0])),...l.tr.map(x=>x[1]),...l.wo.map(x=>x[0].join(''))]),...Object.values(DLG).flatMap(d=>d.l.map(x=>x[1])),...GT.map(g=>g[1].join(''))];texts.forEach(t=>(t.match(/[\u4e00-\u9fff]+/g)||[]).forEach(r=>{for(let a=0;a<r.length;a++)for(let n=2;n<=4&&a+n<=r.length;n++)SPH.add(r.slice(a,a+n))}));return SPH};
-let SIX=null;const siteIdx=()=>{if(SIX)return SIX;SIX=new Map();[...allV,...myw().map(w=>[w[0],w[1],w[2]])].forEach(v=>{const z=v[0].replace(/[^\u4e00-\u9fff]/g,'');if(!z)return;const sy=sylls(v[1]);if(sy.length!==z.length)return;const b=sy.map(x=>strip0(x).toLowerCase().replace(/[^a-z]/g,'')),t=sy.map(toneOf);const l=SIX.get(b[0]);const e=[z,b,t];if(l)l.push(e);else SIX.set(b[0],[e])});return SIX};
+let SIX=null;const siteIdx=()=>{if(SIX)return SIX;SIX=new Map();[...allV,...myw().map(w=>[w[0],w[1],w[2]])].forEach(v=>{const z=v[0].replace(/[^\u4e00-\u9fff]/g,'');if(!z)return;const sy=sylls(v[1]);if(sy.length!==z.length)return;const b=sy.map(x=>strip0(x).toLowerCase().replace(/[^a-z]/g,'')),t=sy.map(toneOf);const l=SIX.get(b[0]);const e=[z,b,t,v[1]];if(l)l.push(e);else SIX.set(b[0],[e])});return SIX};
 const SPAN=/[A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüÜv:'1-5 ]+$/;
 const parseSyl=txt=>{const out=[];txt.split(/[\s']+/).filter(Boolean).forEach(ch=>{(ch.match(SYLT)||[]).forEach(sy=>{const d=sy.match(/[1-5]/);const t=d?+d[0]:(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(sy)?toneOf(sy):0);out.push({b:strip0(sy).toLowerCase().replace(/u:/g,'v').replace(/[^a-z]/g,''),t})})});return out};
 const sentence=txt=>{const I=fdIndex();if(!I)return null;const S=parseSyl(txt);const n=S.length;if(n<2)return null;
-  const best=Array(n+1).fill(null);best[0]={c:0,w:[]};
+  const best=Array(n+1).fill(null);best[0]={c:0,w:[],p:[]};
   const PH=sitePh(),SI=siteIdx();const fits=(p,b,t)=>{const k=b.length;if(p+k>n||k>5)return false;for(let j=0;j<k;j++){const u=S[p+j];if(u.b!==b[j]||(u.t&&u.t!==t[j]&&!(u.t===5&&t[j]===5)))return false}return true};
   for(let p=0;p<n;p++){if(!best[p])continue;let any=false;const prev=best[p].w[best[p].w.length-1]||'';
-    const step=(z,k,base)=>{any=true;let c=best[p].c+base-0.9*(k-1);if(prev&&(PH.has(prev+z)||FD.ph.has(prev+z)))c-=1.6;if(!best[p+k]||c<best[p+k].c)best[p+k]={c,w:[...best[p].w,z]}};
-    for(const [z,b,t] of (SI.get(S[p].b)||[]))if(fits(p,b,t))step(z,b.length,2.2);
-    for(const [i,b,t] of (I.get(S[p].b)||[]))if(fits(p,b,t))step(FD.z[i],b.length,1.6+Math.log10(i+30));
-    if(!any){const c=best[p].c+12;if(!best[p+1]||c<best[p+1].c)best[p+1]={c,w:[...best[p].w,S[p].b]}}}
-  const r=best[n];return r&&/[\u4e00-\u9fff]/.test(r.w.join(''))?r.w.join(''):null};
+    const step=(z,k,base,py)=>{any=true;let c=best[p].c+base-0.6*(k-1);if(prev&&(PH.has(prev+z)||FD.ph.has(prev+z)))c-=2.4;if(!best[p+k]||c<best[p+k].c)best[p+k]={c,w:[...best[p].w,z],p:[...best[p].p,py]}};
+    for(const [z,b,t,py] of (SI.get(S[p].b)||[]))if(b.length>1&&fits(p,b,t))step(z,b.length,2.0,py);
+    for(const [i,b,t] of (I.get(S[p].b)||[]))if(fits(p,b,t))step(FD.z[i],b.length,1.6+Math.log10(i+30),numToMarks(FD.k[i]));
+    if(!any){const c=best[p].c+12;if(!best[p+1]||c<best[p+1].c)best[p+1]={c,w:[...best[p].w,S[p].b],p:[...best[p].p,S[p].b]}}}
+  const r=best[n];return r&&/[\u4e00-\u9fff]/.test(r.w.join(''))?{zh:r.w.join(''),py:r.p.join(' ')}:null};
 const RULES=[
  [/是很([\u4e00-\u9fff])/g,'很$1','Adjectives take 很, not 是: 我很好, not 我是很好.'],
  [/(^|[^十])二(个|本|口|杯|张|块|瓶|双|把|岁|天|点)/g,'$1两$2','"Two of something" is 两 before a measure word: 两个, 两本.'],
@@ -1126,7 +1126,7 @@ const notesView=()=>{
    <li>If the whole word isn't found, suggestions come syllable by syllable: pick the first character, the rest stays and gets new suggestions.</li>
    <li>Not the right one? Tap <b>More ›</b> or press <kbd>Page Down</kbd>. <kbd>Esc</kbd> hides the suggestions. Hover a suggestion to see its meaning.</li>
    <li>Order: this site's words first, then the most common words of the full dictionary (about 84,000 words).</li>
-   <li><b>Whole sentence:</b> type the whole sentence in pinyin, words separated by spaces (tones optional): <code>wo jintian qu shangdian mai yifu</code>. The gold suggestion shows the full sentence in characters (我今天去商店买衣服): tap it or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. Check it: with the same sounds, it can pick the wrong word (他 / 她 / 它 all sound tā).</li></ul>
+   <li><b>Whole sentence:</b> type the whole sentence in pinyin, words separated by spaces (tones optional): <code>wo jintian qu shangdian mai yifu</code>. The gold suggestion gives the whole sentence in pinyin with the right tone marks (wǒ jīntiān qù shāngdiàn mǎi yīfu): tap it or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. The suggestion next to it gives the characters (我今天去商店买衣服): tap it or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd>. Check it: with the same sounds, it can pick the wrong word (他 / 她 / 它 all sound tā).</li></ul>
    <h4>4. Punctuation and editing</h4>
    <ul><li>Use the buttons under the box for Chinese punctuation: ，。？！、：；“”（）.</li>
    <li>Untick "Turn tone numbers into tone marks" to keep plain numbers (ni3 hao3).</li>
@@ -1161,25 +1161,25 @@ const notesView=()=>{
   $('#nnew').onclick=()=>{const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),title:'Class '+new Date().toLocaleDateString(),body:''};N.push(n);curId=n.id;store.ncur=n.id;save();load();tx.focus()};
   ti.oninput=persist;
   let page=0,whole=null;const showC=(keepPage)=>{if(!keepPage)page=0;const c=tx.selectionStart;const before=tx.value.slice(0,c);
-    const sp=(before.match(SPAN)||[''])[0].replace(/^\s+/,'');const sen=sp&&parseSyl(sp).length>=2?sentence(sp):null;whole=sen?{text:sen,len:sp.length}:null;const m=before.match(TOK);const tok=m?m[0].replace(/^'+/,''):'';let cs=tok?cands(tok):[],use=tok.length;
+    const sp=(before.match(SPAN)||[''])[0].replace(/^\s+/,'');const sen=sp&&parseSyl(sp).length>=2?sentence(sp):null;whole=sen?{zh:sen.zh,py:sen.py,len:sp.length}:null;const m=before.match(TOK);const tok=m?m[0].replace(/^'+/,''):'';let cs=tok?cands(tok):[],use=tok.length;
     if(tok&&!cs.length){const pcs=tok.match(SYLT)||[];for(let k=pcs.length-1;k>=1&&!cs.length;k--){const pre=pcs.slice(0,k).join('');const at=tok.indexOf(pre);if(at!==0)continue;cs=cands(pre);use=pre.length}}
     const pg=cs.slice(page*9,page*9+9);curC=pg;
-    const wh=whole&&page===0?`<button type="button" class="cd whole" id="whl"><span class="zh">${whole.text}</span><small>whole sentence · Ctrl+Enter</small></button>`:'';
+    const wh=whole&&page===0?`<button type="button" class="cd whole" id="whl"><span class="wpy">${whole.py}</span><small>whole sentence in pinyin · Ctrl+Enter</small></button><button type="button" class="cd whole wz" id="whz"><span class="zh">${whole.zh}</span><small>characters · Ctrl+Shift+Enter</small></button>`:'';
     cb.innerHTML=wh+(pg.length?pg.map((e,k)=>`<button type="button" class="cd${k===0?' first':''}" data-k="${k}" title="${String(e[2]||'').replace(/"/g,'&quot;')}"><span class="zh">${e[0]}</span><small>${e[1]}</small></button>`).join('')+(page>0?'<button type="button" class="cd more" data-p="-1">‹ Back</button>':'')+(cs.length>page*9+9?'<button type="button" class="cd more" data-p="1">More ›</button>':''):(tok?`<span style="color:var(--soft);font-size:14px">${FD?'No suggestion':'Loading the full dictionary…'}</span>`:''));
-    const wb=$q('#whl');if(wb)wb.onmousedown=ev=>{ev.preventDefault();takeWhole()};
+    const wb=$q('#whl');if(wb)wb.onmousedown=ev=>{ev.preventDefault();takeWhole('py')};const wz=$q('#whz');if(wz)wz.onmousedown=ev=>{ev.preventDefault();takeWhole('zh')};
     cb.querySelectorAll('[data-p]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();page+=+b.dataset.p;showC(true)});
     pick=k=>{const e=pg[k];if(!e)return;const c2=tx.selectionStart;const bf=tx.value.slice(0,c2),af=tx.value.slice(c2);const t2=((bf.match(TOK)||[''])[0]).replace(/^'+/,'');const st0=bf.length-t2.length;tx.value=bf.slice(0,st0)+e[0]+bf.slice(st0+use)+af;const p=st0+e[0].length+(bf.length-st0-use);tx.setSelectionRange(p,p);persist();tx.focus();showC()};
     cb.querySelectorAll('.cd[data-k]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();pick(+b.dataset.k)})};
   tx.oninput=e=>{if($('#nam').checked&&e.data&&/[1-5]/.test(e.data)){const c=tx.selectionStart;const bf=tx.value.slice(0,c),af=tx.value.slice(c);const m=bf.match(/([a-zA-ZüÜv:]+)([1-5])$/);if(m&&/[aeiouüvAEIOUÜV]/.test(m[1])){const rep=e.data==='5'?m[1].replace(/v/g,'ü'):markSyl(m[1],m[2]);const nb=bf.slice(0,bf.length-m[0].length)+rep;tx.value=nb+af;tx.setSelectionRange(nb.length,nb.length)}}persist();showC()};
   let curC=[],pick=()=>{};
-  const takeWhole=()=>{if(!whole)return;const c=tx.selectionStart;const bf=tx.value.slice(0,c),af=tx.value.slice(c);const nb=bf.slice(0,bf.length-whole.len)+whole.text;tx.value=nb+af;tx.setSelectionRange(nb.length,nb.length);whole=null;persist();tx.focus();showC();fixes()};
+  const takeWhole=(how)=>{if(!whole)return;const c=tx.selectionStart;const bf=tx.value.slice(0,c),af=tx.value.slice(c);const nb=bf.slice(0,bf.length-whole.len)+(how==='zh'?whole.zh:whole.py);tx.value=nb+af;tx.setSelectionRange(nb.length,nb.length);whole=null;persist();tx.focus();showC();fixes()};
   const fixBox=()=>$q('#fix');
   const fixes=()=>{const b=fixBox();if(!b)return;const list=corrections(tx.value);b.innerHTML=list.length?`<div class="g fixg"><h4 style="margin:0 0 6px;color:var(--ink)">Check these (${list.length})</h4>${list.map((f,k)=>`<div class="fxr"><span class="zh"><s>${esc(f.from)}</s> → <b>${esc(f.fix)}</b></span><small>${f.why}</small><button type="button" class="chip" data-fx="${k}">Fix</button></div>`).join('')}<div class="row"><button type="button" class="btn ghost" id="fxa">Fix all</button></div></div>`:'';
     b.querySelectorAll('[data-fx]').forEach(x=>x.onclick=()=>{const f=list[+x.dataset.fx];const v=tx.value;if(v.substr(f.i,f.from.length)===f.from){tx.value=v.slice(0,f.i)+f.fix+v.slice(f.i+f.from.length);persist();fixes()}});
     const fa=$q('#fxa');if(fa)fa.onclick=()=>{tx.value=applyFixes(tx.value);persist();fixes()}};
   const autoFix=()=>{if(!$q('#nac')||!$q('#nac').checked)return;const c=tx.selectionStart,v=tx.value;const nv=applyFixes(v.slice(0,c));if(nv!==v.slice(0,c)){tx.value=nv+v.slice(c);tx.setSelectionRange(nv.length,nv.length);st.textContent='Auto-corrected';persist()}};
   tx.addEventListener('input',e=>{if(e.data&&/[。？！?!.]/.test(e.data)||e.inputType==='insertLineBreak')autoFix();clearTimeout(tx._fx);tx._fx=setTimeout(fixes,400)});
-  tx.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&whole){e.preventDefault();takeWhole();return}if(e.key==='Tab'&&curC.length){e.preventDefault();pick(0)}else if(e.key==='Escape'){cb.innerHTML='';curC=[]}else if(e.key==='PageDown'&&cb.querySelector('[data-p="1"]')){e.preventDefault();page++;showC(true)}else if(e.key==='PageUp'&&page>0){e.preventDefault();page--;showC(true)}};
+  tx.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&whole){e.preventDefault();takeWhole(e.shiftKey?'zh':'py');return}if(e.key==='Tab'&&curC.length){e.preventDefault();pick(0)}else if(e.key==='Escape'){cb.innerHTML='';curC=[]}else if(e.key==='PageDown'&&cb.querySelector('[data-p="1"]')){e.preventDefault();page++;showC(true)}else if(e.key==='PageUp'&&page>0){e.preventDefault();page--;showC(true)}};
   tx.onclick=tx.onkeyup=e=>{if(!e.key||/Arrow|Home|End/.test(e.key))showC()};
   let pvt=null;const pv=()=>{const box=$('#pyv');if(!$('#npv').checked){box.style.display='none';return}box.style.display='';const t=tx.value;box.innerHTML=/[\u4e00-\u9fff]/.test(t)?rubyHTML(t):'<span style="color:var(--soft)">Characters you write will show here with their pinyin.</span>'};
   const pvSoon=()=>{clearTimeout(pvt);pvt=setTimeout(pv,120)};tx.addEventListener('input',pvSoon);
