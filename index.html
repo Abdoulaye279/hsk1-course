@@ -97,6 +97,7 @@ h4{font-size:18px;margin:22px 0 6px}
 .chars span{width:76px;height:76px;display:grid;place-items:center;font-size:44px;border:2px solid var(--red);border-radius:6px;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat,var(--card);cursor:pointer}
 .hz{width:min(300px,100%);aspect-ratio:1;margin:6px auto 0;border:2px solid var(--red);border-radius:6px;touch-action:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%23b9adb1' stroke-width='.4' stroke-dasharray='2 2' opacity='.7'%3E%3Cpath d='M0 0L100 100M100 0L0 100M50 0V100M0 50H100'/%3E%3C/g%3E%3C/svg%3E") center/100% 100%}
 .wp{text-align:center}.wp .py{font-size:30px;font-weight:800;color:var(--red)}.wp .mn{color:var(--soft)}.wp .ctx{font-size:22px;margin-top:4px}
+.reading{outline:3px solid var(--red)!important;outline-offset:2px;border-radius:12px;background:color-mix(in srgb,var(--red) 7%,transparent)}
 .note{background:var(--red2);border-radius:14px;padding:12px 16px;margin:12px 0}
 </style>
 
@@ -359,13 +360,14 @@ const save=()=>{try{localStorage.setItem('hsk1rev',JSON.stringify(store))}catch(
 let voice=null;
 const pickVoice=()=>{try{voice=speechSynthesis.getVoices().find(v=>/zh[-_]CN/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang))||null}catch(e){}};
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-const tts=t=>{try{speechSynthesis.cancel();setTimeout(()=>{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';if(voice)u.voice=voice;u.rate=.8;speechSynthesis.speak(u)},60)}catch(e){}};
+let hl=null;const mark=el=>{if(hl)hl.classList.remove('reading');hl=el||null;if(hl)hl.classList.add('reading')};const unmark=el=>{if(el&&hl===el){el.classList.remove('reading');hl=null}};
+const tts=(t,el)=>{try{speechSynthesis.cancel();mark(el);setTimeout(()=>{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';if(voice)u.voice=voice;u.rate=.8;u.onend=u.onerror=()=>unmark(el);speechSynthesis.speak(u)},60)}catch(e){unmark(el)}};
 let AU={};
 try{fetch('audio.json').then(r=>r.json()).then(j=>{AU=j}).catch(()=>{})}catch(e){}
 let cur=null;
-const sayAll=list=>{let i=0;const next=()=>{if(i>=list.length)return;const t=list[i++].replace(/___/g,'');const f=AU[t];if(f){try{if(cur)cur.pause();cur=new Audio('data:audio/mpeg;base64,'+f);cur.onended=()=>setTimeout(next,500);cur.play().catch(()=>{})}catch(e){}}else{tts(t);setTimeout(next,1800)}};next()};
-const say=t=>{t=t.replace(/___/g,'');const f=AU[t];if(!f){tts(t);return}try{if(cur)cur.pause();cur=new Audio('data:audio/mpeg;base64,'+f);const p=cur.play();if(p)p.catch(()=>tts(t))}catch(e){tts(t)}};
-document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s)say(s.dataset.say)});
+const sayAll=list=>{let i=0;const next=()=>{if(i>=list.length)return;const [t0,el]=list[i++];const t=t0.replace(/___/g,'');const f=AU[t];if(f){try{if(cur)cur.pause();const a=new Audio('data:audio/mpeg;base64,'+f);cur=a;mark(el);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});a.onended=()=>{unmark(el);setTimeout(next,500)};a.onpause=()=>{if(!a.ended)unmark(el)};a.play().catch(()=>unmark(el))}catch(e){}}else{tts(t,el);setTimeout(next,1800)}};next()};
+const say=(t,el)=>{t=t.replace(/___/g,'');const f=AU[t];if(!f){tts(t,el);return}try{if(cur)cur.pause();const a=new Audio('data:audio/mpeg;base64,'+f);cur=a;mark(el);a.onended=a.onpause=()=>unmark(el);const p=a.play();if(p)p.catch(()=>tts(t,el))}catch(e){tts(t,el)}};
+document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s)say(s.dataset.say,s.closest('.vc,.ex,.chars span,.flash .c')||s)});
 
 const S=(zh,cls='')=>`<span class="say zh ${cls}" data-say="${zh}">${zh}</span>`;
 
@@ -408,7 +410,7 @@ const vocab=(pane,l)=>{
   <h3>Pronunciation</h3><ul>${l.p.map(x=>`<li>${x}</li>`).join('')}</ul>
   ${CU[l.n]?`<div class="note"><b>Culture:</b> ${CU[l.n]}</div>`:''}`;
   const vg=$('#vg');
-  $('#ra').onclick=()=>sayAll(l.v.map(v=>v[0]));
+  $('#ra').onclick=()=>sayAll([...vg.querySelectorAll('.vc')].map(c=>[c.dataset.say,c]));
   $('#hpy').onclick=e=>{vg.classList.toggle('hidepy');e.target.classList.toggle('on')};
   $('#hm').onclick=e=>{vg.classList.toggle('hidem');e.target.classList.toggle('on')};
   vg.querySelectorAll('.vc').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('peek')));
@@ -420,7 +422,7 @@ const grammar=(pane,l)=>{
     ${g.s?`<div class="st zh">${g.s}</div>`:''}
     <button class="chip ga" data-ga="${i}">▶ Read all examples</button>
     ${g.ex.map(e=>`<div class="ex exp"><button class="pl" data-say="${e[0]}" aria-label="Listen">▶</button><span class="z">${S(e[0])}</span><span class="y">${e[1]}</span><span class="e">${e[2]}</span></div>`).join('')}</div>`).join('');
-  pane.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>sayAll(l.g[b.dataset.ga].ex.map(e=>e[0])));
+  pane.querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>sayAll([...b.closest('.g').querySelectorAll('.ex')].map(r=>[r.querySelector('.pl').dataset.say,r])));
 };
 
 /* WRITING */
