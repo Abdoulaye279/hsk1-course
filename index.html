@@ -140,6 +140,8 @@ textarea.ans{resize:vertical;font-family:Inter,"Noto Sans SC","Microsoft YaHei",
 .how h4{margin:14px 0 4px;color:var(--red)}.how ul{margin:4px 0;padding-left:20px}.how summary{cursor:pointer;font-size:18px}kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:14px;background:var(--bg)}
 .cd.whole{flex-direction:row;gap:8px;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}.nxl{color:var(--soft);font-size:13px;font-weight:700;align-self:center}.cd.whole .zh{font-size:20px}.cd.whole .wpy{font-size:18px;font-weight:700;color:var(--red)}.cd.whole.wz{border-color:var(--line);background:var(--card)}
 .fixg{margin:8px 0}.fxr{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.fxr .zh{font-size:20px}.fxr small{color:var(--soft)}.fxr s{color:var(--bad)}.fxr b{color:var(--ok)}@media(max-width:600px){.fxr{grid-template-columns:minmax(0,1fr) auto}.fxr small{grid-column:1/-1;order:3}}
+.hwp{margin-top:8px}.hwc{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:14px;align-items:start}.hwc canvas{width:100%;margin:0}@media(max-width:600px){.hwc{grid-template-columns:minmax(0,1fr)}}
+.nwl{display:flex;flex-wrap:wrap;gap:6px}.nw{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--bg);cursor:pointer;min-height:44px}.nw .zh{font-size:20px}.nw small{color:var(--soft);max-width:220px}.nw b{color:var(--gold)}.nw input{width:20px;height:20px}
 .pbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pbar .chip{min-width:44px;font-size:18px}.cd.first{border-color:var(--red)}.cd.more{justify-content:center;color:var(--soft);font-weight:700}
 .note{background:var(--red2);border-radius:14px;padding:12px 16px;margin:12px 0}
 </style>
@@ -693,6 +695,9 @@ const rs=(p,n=12)=>{if(p.length<2)return Array(n).fill(p[0]||[0,0]);const d=[0];
 const nset=S=>{const all=S.flat();const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);const x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,sc=Math.max(w,h)||1;return S.map(st=>rs(st).map(([x,y])=>[(x-x0)/sc+(1-w/sc)/2,(y-y0)/sc+(1-h/sc)/2]))};
 const TPL={};const tpl=c=>TPL[c]||(TPL[c]=nset(CH[c].medians.map(st=>st.map(([x,y])=>[x,900-y]))));
 const sdist=(a,b)=>{let d=0;for(let i=0;i<a.length;i++)d+=Math.hypot(a[i][0]-b[i][0],a[i][1]-b[i][1]);return d/a.length};
+let HWM=null,HWL=false;const loadHWM=cb=>{if(HWM){cb&&cb();return}if(HWL)return;HWL=true;fetch('hwm.json').then(r=>r.json()).then(j=>{HWM=j;cb&&cb()}).catch(()=>{HWL=false})};
+const TPL2={};const tpl2=c=>TPL2[c]||(TPL2[c]=nset(HWM[c].map(st=>st.map(([x,y])=>[x,112.5-y]))));
+const recognizeAll=(strokes,k=10)=>{if(!HWM||!strokes.length)return [];const U=nset(strokes);const n=U.length;const out=[];for(const c in HWM){const m=HWM[c].length;if(Math.abs(n-m)>2)continue;const C=tpl2(c);const kk=Math.min(n,m);let d=0;for(let i=0;i<kk;i++)d+=sdist(U[i],C[i]);out.push([c,d/kk+.22*Math.abs(n-m)])}return out.sort((a,b)=>a[1]-b[1]).slice(0,k).map(x=>x[0])};
 const recognize=strokes=>{if(!CH||!strokes.length)return [];const U=nset(strokes);const n=U.length;const out=[];for(const c in CH){const C=tpl(c),m=C.length;if(Math.abs(n-m)>3)continue;const k=Math.min(n,m);let d=0;for(let i=0;i<k;i++)d+=sdist(U[i],C[i]);out.push([c,d/k+.22*Math.abs(n-m)])}return out.sort((a,b)=>a[1]-b[1]).slice(0,5).map(x=>x[0])};
 const freeWrite=(box,items,l,restart)=>{let i=0,clean=0;
   const show=()=>{
@@ -1057,7 +1062,7 @@ const bindSync=()=>{const sc=$q('#sc');if(sc)sc.onclick=()=>{const t=$q('#tok').
 
 /* NOTES + MY WORDS */
 const myw=()=>store.myw||(store.myw=[]);
-const addMyWordToData=w=>{const v=[w[0],w[1],w[2]];if(!MC.v.some(x=>x[0]===v[0]))MC.v.push(v);if(!allV.some(x=>x[0]===v[0]))allV.push([...v,'C']);if(!WM[v[0]])WM[v[0]]=[...v,'C']};
+const addMyWordToData=w=>{RKM=null;const v=[w[0],w[1],w[2]];if(!MC.v.some(x=>x[0]===v[0]))MC.v.push(v);if(!allV.some(x=>x[0]===v[0]))allV.push([...v,'C']);if(!WM[v[0]])WM[v[0]]=[...v,'C']};
 myw().forEach(addMyWordToData);
 const dictE=()=>{const E=[...allV.map(v=>[v[0],v[1],v[2],1])];if(CIN)for(const c in CIN){const o=CIN[c];if(o.p&&/^[一-鿿]$/.test(c)&&!E.some(e=>e[0]===c))E.push([c,o.p,o.d,0])}return E};
 let DIC=null;const dic=()=>{if(!DIC||(!DIC.cin&&CIN)){DIC=dictE().map(e=>{const n=pyNum(e[1]);return {e,n,b:n.replace(/[1-5]/g,'')}});DIC.cin=!!CIN}return DIC};
@@ -1065,7 +1070,10 @@ const SYLT=/(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[aeiouüvāáǎàēéěèīíǐ�
 const TOK=/[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüv:'1-5]+$/;
 let FD=null,FDL=false;const loadFD=cb=>{if(FD){cb&&cb();return}if(FDL)return;FDL=true;fetch('dict.json').then(r=>r.json()).then(j=>{const a=j.d||j;FD={ph:new Set(j.p||[]),z:a.map(x=>x[0]),k:a.map(x=>x[1]),b:a.map(x=>x[1].replace(/[1-4]/g,'')),e:a.map(x=>x[2])};cb&&cb()}).catch(()=>{FDL=false})};
 let PYW=null;const pyMap=()=>{if(PYW&&PYW.full===!!FD)return PYW;const m=new Map();allV.forEach(v=>{const z=v[0].replace(/[^\u4e00-\u9fff]/g,'');if(z&&!m.has(z))m.set(z,v[1])});myw().forEach(w=>m.set(w[0],w[1]));if(FD)for(let i=0;i<FD.z.length;i++)if(!m.has(FD.z[i]))m.set(FD.z[i],numToMarks(FD.k[i]));if(CIN)for(const c in CIN)if(!m.has(c)&&CIN[c].p)m.set(c,CIN[c].p);PYW=m;m.full=!!FD;return m};
-const segPy=run=>{const m=pyMap(),out=[];let i=0;while(i<run.length){let w=null;for(let n=Math.min(4,run.length-i);n>=1;n--){const c=run.slice(i,i+n);if(m.has(c)){w=[c,m.get(c)];break}}if(!w)w=[run[i],''];out.push(w);i+=w[0].length}return out};
+let RKM=null;const rankMap=()=>{if(RKM&&RKM.full===!!FD)return RKM;const m=new Map();if(FD)for(let i=0;i<FD.z.length;i++)if(!m.has(FD.z[i]))m.set(FD.z[i],i);allV.forEach(v=>{const z=v[0].replace(/[^\u4e00-\u9fff]/g,'');if(z)m.set(z,Math.min(m.get(z)??1e9,3))});myw().forEach(w=>m.set(w[0],3));RKM=m;m.full=!!FD;return m};
+const segPy=run=>{const pm=pyMap(),rk=rankMap(),n=run.length;const best=Array(n+1).fill(null);best[0]={c:0,w:[]};
+  for(let i=0;i<n;i++){if(!best[i])continue;for(let k=1;k<=4&&i+k<=n;k++){const w=run.slice(i,i+k);const r=rk.get(w);let c;if(r!==undefined)c=2+Math.log10(r+30);else if(k===1)c=pm.has(w)?6.5:10;else continue;c+=best[i].c;if(!best[i+k]||c<best[i+k].c)best[i+k]={c,w:[...best[i].w,w]}}}
+  return (best[n]?best[n].w:[...run]).map(w=>[w,pm.get(w)||''])};
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const rubyHTML=text=>text.split(/([\u4e00-\u9fff]+)/).map((part,k)=>k%2?segPy(part).map(([w,p])=>{const sy=p?sylls(p.replace(/'/g,' ')):[];return sy.length===w.length?[...w].map((c,j)=>`<ruby>${c}<rt>${sy[j]}</rt></ruby>`).join(''):`<ruby>${w}<rt>${p}</rt></ruby>`}).join('<span class="sp"> </span>'):esc(part).replace(/\n/g,'<br>')).join('');
 const plainPy=text=>text.split(/([\u4e00-\u9fff]+)/).map((part,k)=>k%2?segPy(part).map(x=>x[1]||x[0]).join(' '):part).join('').replace(/\s*([，。？！、：；])\s*/g,(m,p)=>({'，':', ','。':'. ','？':'? ','！':'! ','、':', ','：':': ','；':'; '})[p]).replace(/ +\n/g,'\n').trim();
@@ -1116,6 +1124,11 @@ const RULES=[
 const corrections=t=>{const out=[];RULES.forEach(([re,to,why])=>{re.lastIndex=0;let m;while((m=re.exec(t))){const from=m[0],fix=from.replace(new RegExp(re.source,re.flags.replace('g','')),to);if(fix!==from)out.push({i:m.index,from,fix,why});if(!re.global)break}});return out.sort((a,b)=>a.i-b.i)};
 const applyFixes=t=>{let r=t;RULES.forEach(([re,to])=>{re.lastIndex=0;r=r.replace(re,to)});return r};
 
+let ENM=null;const enMap=()=>{if(ENM&&ENM.full===!!FD)return ENM;const m=new Map();allV.forEach(v=>{const z=v[0].replace(/[^\u4e00-\u9fff]/g,'');if(z&&!m.has(z))m.set(z,v[2])});myw().forEach(w=>m.set(w[0],w[2]));if(FD)for(let i=0;i<FD.z.length;i++)if(!m.has(FD.z[i]))m.set(FD.z[i],FD.e[i]);if(CIN)for(const c in CIN)if(!m.has(c)&&CIN[c].d)m.set(c,CIN[c].d);ENM=m;m.full=!!FD;return m};
+const noteWords=text=>{const pm=pyMap(),em=enMap(),seen=new Set(),out=[];(text.match(/[\u4e00-\u9fff]+/g)||[]).forEach(r=>segPy(r).forEach(([w])=>{if(seen.has(w)||PART[w]!==undefined)return;seen.add(w);const py=pm.get(w),en=em.get(w);if(py&&en)out.push([w,py,short(en)||en])}));return out};
+const noteSentences=text=>text.split(/[。？！?!\n]+/).map(t=>t.replace(/[^\u4e00-\u9fff]/g,'')).filter(t=>t.length>=4&&t.length<=20).map(t=>{const sg=segPy(t);return {w:sg.map(x=>x[0]),en:glossOf(sg.map(x=>x[0]),sg.map(x=>enMap().get(x[0])||''))}}).filter(x=>x.w.length>=3);
+const noteQs=(words,sents)=>{const pool=[...words,...allV];const qs=[];words.forEach(v=>{const ks=['mean','rev'].concat(toneOK(v)?['tone','typ']:[]).concat(AU[v[0]]?['listen']:[]);const k=ks[Math.floor(Math.random()*ks.length)];const q=k==='typ'?typeQs([v],1)[0]:mc(k,v,pool);if(!q)return;q.srs=v[0];q.tag='From my note · '+q.tag;qs.push(q)});
+  sh(sents).slice(0,4).forEach(x=>qs.push({type:'order',tag:'From my note · word order',words:x.w,en:x.en}));return sh(qs)};
 const notesView=()=>{
   const N=store.notes=store.notes||[];let curId=store.ncur&&N.find(n=>n.id===store.ncur)?store.ncur:(N[0]||{}).id;
   app.innerHTML=`<section class="hero" style="padding-bottom:18px"><div class="num">${S('笔','han')}</div><div><h2>${S('笔记','han')}</h2><div class="py">bǐjì</div><div class="en">Class notes: type pinyin, get tone marks and characters</div></div><div class="best">Notes<b>${N.length}</b></div></section>
@@ -1134,6 +1147,7 @@ const notesView=()=>{
    <ul><li>While you type, suggestions appear above the box. Tap one, or press <kbd>Tab</kbd> to take the first, to replace the pinyin with characters.</li>
    <li>Type a whole word for the best results: <code>peng2you</code> → 朋友, <code>dian4ying3</code> → 电影. You can skip the tones (<code>pengyou</code>): you get more choices; adding tones narrows them.</li>
    <li>If the whole word isn't found, suggestions come syllable by syllable: pick the first character, the rest stays and gets new suggestions.</li>
+   <li><b>Draw a character:</b> tap "✍ Draw a character" and draw it in the grid; after each stroke the best guesses appear (about 3,500 common characters). Tap the right one to insert it. Stroke order matters.</li>
    <li><b>Next word:</b> after you write characters, the bar shows words that often come next (她 → 是, 在, 的…; 想 → 吃, 喝, 去…). Tap one, or press <kbd>Tab</kbd> for the first.</li>
    <li>Not the right one? Tap <b>More ›</b> or press <kbd>Page Down</kbd>. <kbd>Esc</kbd> hides the suggestions. Hover a suggestion to see its meaning.</li>
    <li>Order: this site's words first, then the most common words of the full dictionary (about 84,000 words).</li>
@@ -1144,7 +1158,7 @@ const notesView=()=>{
    <li><b>Auto-correction:</b> when you end a sentence (。？！ or a new line), common beginner mistakes are fixed: 我是很好 → 我很好, 二个 → 两个, 不有 → 没有, 一个书 → 一本书, 什么…吗？ → 什么…？, 没买了 → 没买, Western , and ? → ， and ？. Untick "Auto-correct when a sentence ends" to only see them in the "Check these" box, with a Fix button for each.</li>
    <li>Notes save by themselves after each change. "Copy note" puts the whole note on the clipboard to paste elsewhere. "Read Chinese aloud" reads the characters.</li></ul>
    <h4>5. Saving words and other devices</h4>
-   <ul><li>Put a new word from class in <b>My words</b> (characters, pinyin with numbers, meaning): it joins My class, the exercises and the Smart review, and appears first in the suggestions.</li>
+   <ul><li><b>Make exercises from this note:</b> finds every word of the note with its pinyin and meaning, marks the new ones ★, lets you practise them at once (meaning, characters, tones, typing pinyin, word order with your own sentences) and adds the new ones to My words.</li><li>Put a new word from class in <b>My words</b> (characters, pinyin with numbers, meaning): it joins My class, the exercises and the Smart review, and appears first in the suggestions.</li>
    <li>On a phone, use the keyboard's number row for tones. With GitHub sync turned on (Smart review page), your notes follow you between devices.</li>
    <li>Outside this site, you can add a Chinese keyboard to your computer or phone (on Windows: Settings → Time & language → Language → add Chinese (Simplified), Microsoft Pinyin). It types characters in any app, but without tone marks.</li></ul>
    <p id="fdst" style="color:var(--soft);margin:8px 0 0">Loading the full dictionary (4 MB, once)…</p>
@@ -1155,12 +1169,16 @@ const notesView=()=>{
    <div class="pyv" id="pyv" aria-live="polite"></div>
    <div class="cbar" id="cb" aria-live="polite"></div>
    <textarea id="ntx" class="ans" style="width:100%;min-height:320px;font-size:20px;line-height:1.6" placeholder="Start typing: wo3 xue2xi2 han4yu3" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+   <div class="row" style="margin-top:6px"><button type="button" class="btn ghost" id="hwb" aria-expanded="false">✍ Draw a character</button></div>
+   <div class="hwp" id="hwp" hidden><div class="hwc"><canvas class="hz fw" id="hwc"></canvas><div class="hwr"><div id="hwcand" class="cbar" aria-live="polite"><span style="color:var(--soft);font-size:14px">Draw one character, stroke by stroke. Guesses appear after each stroke.</span></div>
+   <div class="row"><button type="button" class="btn ghost" id="hwu">Undo stroke</button><button type="button" class="btn ghost" id="hwx">Clear</button></div><p style="color:var(--soft);font-size:13px;margin:4px 0 0" id="hwst">Recognises about 3,500 common characters. Stroke order matters.</p></div></div></div>
    <div id="fix"></div>
    <div class="pbar">${'，。？！、：；“”（）'.split('').map(p=>`<button type="button" class="chip zh" data-pu="${p}">${p}</button>`).join('')}</div>
    <div class="row"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="nac" ${store.nac===false?'':'checked'} style="width:22px;height:22px"> Auto-correct when a sentence ends</label></div>
    <div class="row"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="nam" ${store.nam===false?'':'checked'} style="width:22px;height:22px"> Turn tone numbers into tone marks</label></div>
-   <div class="row"><button class="btn ghost" id="ncp">Copy note</button><button class="btn ghost" id="ncpp">Copy with pinyin</button><button class="btn ghost" id="nsp">▶ Read Chinese aloud</button><button class="btn ghost" id="ndl">Delete note</button><span id="nst" style="color:var(--soft);align-self:center;font-size:14px"></span></div>
+   <div class="row"><button class="btn ghost" id="ncp">Copy note</button><button class="btn ghost" id="ncpp">Copy with pinyin</button><button class="btn ghost" id="nsp">▶ Read Chinese aloud</button><button class="btn" id="nmx">Make exercises from this note</button><button class="btn ghost" id="ndl">Delete note</button><span id="nst" style="color:var(--soft);align-self:center;font-size:14px"></span></div>
   </section></div>
+  <div id="nex"></div>
   <h3>My words</h3><p style="color:var(--soft);margin-top:0">Save words from your notes: they join the <a href="#my-class">My class</a> lesson, its exercises and the Smart review.</p>
   <form class="g mwf" id="mwf"><label>Characters<input id="mwh" class="ans zh" required autocomplete="off"></label><label>Pinyin (numbers OK)<input id="mwp" class="ans" required autocomplete="off" autocapitalize="off"></label><label>Meaning<input id="mwm" class="ans" required autocomplete="off"></label><button class="btn">Save word</button></form>
   <div class="vgrid" id="mwl"></div>`;
@@ -1185,7 +1203,27 @@ const notesView=()=>{
   tx.oninput=e=>{if($('#nam').checked&&e.data&&/[1-5]/.test(e.data)){const c=tx.selectionStart;const bf=tx.value.slice(0,c),af=tx.value.slice(c);const m=bf.match(/([a-zA-ZüÜv:]+)([1-5])$/);if(m&&/[aeiouüvAEIOUÜV]/.test(m[1])){const rep=e.data==='5'?m[1].replace(/v/g,'ü'):markSyl(m[1],m[2]);const nb=bf.slice(0,bf.length-m[0].length)+rep;tx.value=nb+af;tx.setSelectionRange(nb.length,nb.length)}}persist();showC()};
   let curC=[],pick=()=>{};
   const takeWhole=(how)=>{if(!whole)return;const c=tx.selectionStart;const bf=tx.value.slice(0,c),af=tx.value.slice(c);const nb=bf.slice(0,bf.length-whole.len)+(how==='zh'?whole.zh:whole.py);tx.value=nb+af;tx.setSelectionRange(nb.length,nb.length);whole=null;persist();tx.focus();showC();fixes()};
+  $('#nmx').onclick=()=>{const box=$q('#nex');const ws=noteWords(tx.value);if(!ws.length){box.innerHTML='<div class="g"><p style="margin:0">Write some Chinese characters in the note first.</p></div>';return}
+    const sents=noteSentences(tx.value);const known=new Set(allV.map(v=>v[0]));
+    box.innerHTML=`<div class="g"><h4 style="margin-top:0;color:var(--ink)">Words found in this note (${ws.length})</h4><p style="margin:0 0 8px;color:var(--soft)">Untick the words you don't want. New words (not yet on the site) are marked ★.</p>
+     <div class="nwl">${ws.map((v,k)=>`<label class="nw"><input type="checkbox" data-k="${k}" checked><span class="zh">${v[0]}</span><small>${v[1]} · ${esc(v[2])}</small>${known.has(v[0])?'':'<b>★</b>'}</label>`).join('')}</div>
+     <p style="color:var(--soft);margin:8px 0 0">${sents.length} sentence${sents.length===1?'':'s'} usable for word-order practice.</p>
+     <div class="row"><button class="btn" id="nxp">Practise now</button><button class="btn ghost" id="nxa">Add new words to My words</button></div><div class="fb" id="nxf"></div></div><div id="nrun"></div>`;
+    const sel=()=>[...box.querySelectorAll('.nw input')].filter(i=>i.checked).map(i=>ws[+i.dataset.k]);
+    $q('#nxp').onclick=()=>{const g=()=>noteQs(sel(),sents);const qs=g();if(!qs.length)return;run($q('#nrun'),qs,null,g,{requeue:true,pool:allV});$q('#nrun').scrollIntoView({block:'start'})};
+    $q('#nxa').onclick=()=>{let n=0;sel().forEach(v=>{if(!known.has(v[0])&&!myw().some(w=>w[0]===v[0])){const w=[v[0],v[1],v[2],Date.now()];myw().push(w);addMyWordToData(w);n++}});DIC=null;SIX=null;PYW=null;ENM=null;save();words();const f=$q('#nxf');f.className='fb ok';f.textContent=n?`${n} new word${n>1?'s':''} added to My words, My class and the Smart review.`:'No new words to add: they are already on the site or in My words.'}};
   const fixBox=()=>$q('#fix');
+  {const hb=$q('#hwb'),hp=$q('#hwp');let S=[],cur=null,cv,g,sz;
+   const redraw=()=>{g.clearRect(0,0,sz,sz);g.lineCap=g.lineJoin='round';g.lineWidth=Math.max(7,sz/26);g.strokeStyle='#c8102e';S.forEach(st=>{g.beginPath();st.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(st.length===1)g.lineTo(st[0][0]+.1,st[0][1]);g.stroke()})};
+   const guess=()=>{const box=$q('#hwcand');if(!S.length){box.innerHTML='';return}if(!HWM){box.innerHTML='<span style="color:var(--soft);font-size:14px">Loading characters…</span>';return}const pm=pyMap();const r=recognizeAll(S,10);
+     box.innerHTML=r.map(c=>`<button type="button" class="cd" data-hw="${c}"><span class="zh">${c}</span><small>${pm.get(c)||''}</small></button>`).join('');
+     box.querySelectorAll('[data-hw]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();const c=tx.selectionStart,v=tx.value,ch=b.dataset.hw;tx.value=v.slice(0,c)+ch+v.slice(tx.selectionEnd);tx.setSelectionRange(c+ch.length,c+ch.length);S=[];redraw();box.innerHTML='';persist();tx.focus();showC()})};
+   const setup=()=>{cv=$q('#hwc');sz=Math.floor(cv.getBoundingClientRect().width)||260;const dpr=window.devicePixelRatio||1;cv.width=sz*dpr;cv.height=sz*dpr;g=cv.getContext('2d');g.scale(dpr,dpr);
+     const pt=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+     cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);cur=[pt(e)];S.push(cur);redraw()};cv.onpointermove=e=>{if(!cur)return;cur.push(pt(e));redraw()};cv.onpointerup=cv.onpointercancel=()=>{if(cur){cur=null;guess()}}};
+   hb.onclick=()=>{hp.hidden=!hp.hidden;hb.setAttribute('aria-expanded',String(!hp.hidden));store.hwo=!hp.hidden;save();if(!hp.hidden){if(!cv)setup();loadHWM(guess)}};
+   $q('#hwu').onclick=()=>{S.pop();redraw();guess()};$q('#hwx').onclick=()=>{S=[];redraw();guess()};
+   if(store.hwo){hp.hidden=false;hb.setAttribute('aria-expanded','true');requestAnimationFrame(()=>{setup();loadHWM(guess)})}}
   const fixes=()=>{const b=fixBox();if(!b)return;const list=corrections(tx.value);b.innerHTML=list.length?`<div class="g fixg"><h4 style="margin:0 0 6px;color:var(--ink)">Check these (${list.length})</h4>${list.map((f,k)=>`<div class="fxr"><span class="zh"><s>${esc(f.from)}</s> → <b>${esc(f.fix)}</b></span><small>${f.why}</small><button type="button" class="chip" data-fx="${k}">Fix</button></div>`).join('')}<div class="row"><button type="button" class="btn ghost" id="fxa">Fix all</button></div></div>`:'';
     b.querySelectorAll('[data-fx]').forEach(x=>x.onclick=()=>{const f=list[+x.dataset.fx];const v=tx.value;if(v.substr(f.i,f.from.length)===f.from){tx.value=v.slice(0,f.i)+f.fix+v.slice(f.i+f.from.length);persist();fixes()}});
     const fa=$q('#fxa');if(fa)fa.onclick=()=>{tx.value=applyFixes(tx.value);persist();fixes()}};
