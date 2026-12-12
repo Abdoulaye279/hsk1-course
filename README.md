@@ -14,9 +14,9 @@ For each of the 15 lessons, plus a **My class** section with words from class no
 - **Writing**: draw each character stroke by stroke; strokes and stroke order are checked.
 - **Dialogue**: an original short dialogue with audio and comprehension questions.
 - **Character breakdown**: parts, radical, origin and related words for each character.
-- **Flashcards**, tone curves, and extra exercises: tones by ear, speaking (speech recognition in Chrome/Edge), new sentences generated from known words.
+- **Flashcards**, tone curves, and extra exercises: tones by ear, typing pinyin with tone numbers, free writing with character recognition, speaking (speech recognition in Chrome/Edge), new sentences generated from known words.
 
-There is a **Smart review** page (spaced repetition with writing reviews, mastery per lesson, your weakest words, an analysis of the words, grammar words and tones you confuse, and progress sync through a private GitHub Gist), a **Tones** page (tone curves, tones by ear, minimal pairs), a **Numbers** page (0–100, 二 vs 两, tone changes of 一, a number trainer) and a **final test** covering all 15 lessons. Best scores are saved in the browser.
+There is a **Smart review** page (spaced repetition with writing reviews, mastery per lesson, your weakest words, an analysis of the words, grammar words and tones you confuse, and progress sync through a private GitHub Gist), a **Tones** page (tone curves, tones by ear, minimal pairs), a **Notes** page (type pinyin with tone numbers, get tone marks and character suggestions, save your own words into the review), a **Numbers** page (0–100, 二 vs 两, tone changes of 一, a number trainer) and a **final test** covering all 15 lessons. Best scores are saved in the browser.
 
 Settings (⚙): theme, character size, audio speed. The site can be installed as an app and works offline.
 

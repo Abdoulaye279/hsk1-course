@@ -130,6 +130,12 @@ h4{font-size:18px;margin:22px 0 6px}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.cgrid .g{margin:0}.cr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.cr .zh{font-size:20px}.cr small{color:var(--soft)}.cr b{margin-left:auto;color:var(--red)}
 .cchips{display:flex;flex-wrap:wrap;gap:6px}.cchips .chip{font-size:20px;min-width:48px}.chars span{cursor:pointer}
 .cih{display:flex;gap:18px;align-items:center}.cps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cp{display:inline-flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--bg)}.cp .han{font-size:30px}.cp small{color:var(--soft);font-size:13px;max-width:160px;text-align:center}.cw{display:flex;flex-wrap:wrap;gap:6px}.cw .chip{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.cw small{color:var(--soft)}
+.hz.fw{display:block;cursor:crosshair}
+.nlay{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:16px;margin-top:14px}@media(max-width:700px){.nlay{grid-template-columns:minmax(0,1fr)}}
+.nlist #nl{display:grid;gap:6px;margin-top:8px}.nli{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-height:44px}.nli.on{border-color:var(--red);background:var(--red2)}.nli b{display:block}.nli small{color:var(--soft)}
+.cbar{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;align-items:center;margin:8px 0}.cd{display:inline-flex;flex-direction:column;align-items:center;min-height:48px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}.cd .zh{font-size:22px;line-height:1.2}.cd small{color:var(--soft);font-size:12px}.cd:hover{border-color:var(--red)}
+.mwf{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.mwf label{display:grid;gap:4px;font-weight:600;font-size:14px}.mwf .ans{width:200px}
+textarea.ans{resize:vertical;font-family:inherit}
 .note{background:var(--red2);border-radius:14px;padding:12px 16px;margin:12px 0}
 </style>
 
@@ -525,7 +531,7 @@ const base={};for(const k in TV)[...TV[k]].forEach((c,i)=>base[c]=[k,i]);
 const toneVar=py=>{const pos=[...py].map((c,i)=>base[c]?i:-1).filter(i=>i>=0);if(!pos.length)return null;const out=new Set();let tries=0;while(out.size<3&&tries<40){tries++;const ch=[...py];const p=pos[Math.floor(Math.random()*pos.length)];const [k,t]=base[ch[p]];let nt;do{nt=Math.floor(Math.random()*4)}while(nt===t);ch[p]=TV[k][nt];const s=ch.join('');if(s!==py)out.add(s)}return [...out]};
 
 /* NAV */
-const views=[...L.map(l=>({id:'lesson-'+l.n,label:'Lesson '+l.n,sub:l.zh})),{id:'my-class',label:'My class',sub:'我的课'},{id:'review',label:'Smart review',sub:'复习'},{id:'tones',label:'Tones',sub:'声调'},{id:'numbers',label:'Numbers',sub:'数字'},{id:'test',label:'Final test',sub:'考试'}];
+const views=[...L.map(l=>({id:'lesson-'+l.n,label:'Lesson '+l.n,sub:l.zh})),{id:'my-class',label:'My class',sub:'我的课'},{id:'review',label:'Smart review',sub:'复习'},{id:'tones',label:'Tones',sub:'声调'},{id:'notes',label:'Notes',sub:'笔记'},{id:'numbers',label:'Numbers',sub:'数字'},{id:'test',label:'Final test',sub:'考试'}];
 const nav=$('#nav');
 const drawNav=cur=>{nav.innerHTML=views.map(v=>`<a href="#${v.id}" class="${v.id===cur?'on':''}">${v.label} <small class="zh">${v.sub}</small></a>`).join('');const on=nav.querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})};
 
@@ -585,10 +591,11 @@ const writeItems=(l,mode)=>{if(mode==='book')return [...l.c].map(c=>({c,w:l.v.fi
 const writing=(pane,l)=>{
   let mode='book';
   pane.innerHTML=`<p>Draw the character with your mouse or finger, stroke by stroke, in the right order. After 3 wrong strokes, the next stroke flashes as a hint.</p>
-  <div class="ctl"><button class="chip on" data-m="book">Characters to write (${[...l.c].length})</button><button class="chip" data-m="all">All characters in this lesson</button></div><div id="wbox"></div>`;
+  <div class="ctl"><button class="chip on" data-m="book">Characters to write (${[...l.c].length})</button><button class="chip" data-m="all">All characters in this lesson</button><button class="chip" data-m="free">Free writing (no help)</button></div><div id="wbox"></div>`;
   const box=$('#wbox');
   pane.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;pane.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));start()});
   const start=()=>{
+    if(mode==='free')return freeWrite(box,sh(writeItems(l,'all')).slice(0,12),l,start);
     const items=sh(writeItems(l,mode));let i=0,clean=0;
     const show=()=>{
       if(i>=items.length){const pct=Math.round(clean/items.length*100);const key='w'+l.n;if(store[key]==null||pct>store[key]){store[key]=pct;save()}
@@ -622,6 +629,15 @@ const writing=(pane,l)=>{
   };
   start();
 };
+
+/* PINYIN INPUT */
+const MARK={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù',ü:'ǖǘǚǜ'};
+const markSyl=(sy,t)=>{sy=sy.replace(/v|u:/g,'ü');t=+t;if(!t||t===5)return sy;const l=sy.toLowerCase();let i=l.indexOf('a');if(i<0)i=l.indexOf('e');if(i<0&&l.includes('ou'))i=l.indexOf('o');if(i<0){for(let k=l.length-1;k>=0;k--)if('aeiouü'.includes(l[k])){i=k;break}}if(i<0)return sy;const v=l[i];const m=MARK[v][t-1];return sy.slice(0,i)+(sy[i]===sy[i].toUpperCase()&&sy[i]!==sy[i].toLowerCase()?m.toUpperCase():m)+sy.slice(i+1)};
+const numToMarks=t=>t.replace(/([a-zA-ZüÜ:]+)([1-5])/g,(m,sy,n)=>/[aeiouüvAEIOUÜV]/.test(sy)?markSyl(sy,n):m);
+const strip0=p=>p.replace(/[üǖǘǚǜ]/g,'v').replace(/[ÜǕǗǙǛ]/g,'V').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ü/g,'v');
+const pyNum=py=>sylls(py).map(sy=>{const t=toneOf(sy);return strip0(sy).toLowerCase()+(t===5?'':t)}).join('');
+const normIn=t=>{t=t.toLowerCase().replace(/u:/g,'v').replace(/ü/g,'v');if(/[1-5]/.test(t)||!/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(t))return t.replace(/[^a-z1-5]/g,'').replace(/5/g,'');return pyNum(t)};
+const typeQs=(vs,n)=>fresh(vs.filter(toneOK),n,v=>'ty:'+v[0]).map(v=>({type:'type',tag:'Type the pinyin',w:v,srs:v[0],keys:['ty:'+v[0]]}));
 
 /* TONES */
 const VW='aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ';
@@ -667,6 +683,42 @@ const dialogue=(pane,l)=>{const d=DLG[l.n];
     const f=box.querySelector('.fb');f.className='fb '+(ok?'ok':'no');f.textContent=ok?'Correct!':'Not quite — listen to the dialogue again.'}));
 };
 
+/* FREE WRITING + RECOGNITION */
+const rs=(p,n=12)=>{if(p.length<2)return Array(n).fill(p[0]||[0,0]);const d=[0];for(let i=1;i<p.length;i++)d.push(d[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const T=d[d.length-1]||1;const o=[];let j=0;for(let k=0;k<n;k++){const t=T*k/(n-1);while(j<d.length-2&&d[j+1]<t)j++;const f=(t-d[j])/((d[j+1]-d[j])||1);o.push([p[j][0]+(p[j+1][0]-p[j][0])*f,p[j][1]+(p[j+1][1]-p[j][1])*f])}return o};
+const nset=S=>{const all=S.flat();const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);const x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,sc=Math.max(w,h)||1;return S.map(st=>rs(st).map(([x,y])=>[(x-x0)/sc+(1-w/sc)/2,(y-y0)/sc+(1-h/sc)/2]))};
+const TPL={};const tpl=c=>TPL[c]||(TPL[c]=nset(CH[c].medians.map(st=>st.map(([x,y])=>[x,900-y]))));
+const sdist=(a,b)=>{let d=0;for(let i=0;i<a.length;i++)d+=Math.hypot(a[i][0]-b[i][0],a[i][1]-b[i][1]);return d/a.length};
+const recognize=strokes=>{if(!CH||!strokes.length)return [];const U=nset(strokes);const n=U.length;const out=[];for(const c in CH){const C=tpl(c),m=C.length;if(Math.abs(n-m)>3)continue;const k=Math.min(n,m);let d=0;for(let i=0;i<k;i++)d+=sdist(U[i],C[i]);out.push([c,d/k+.22*Math.abs(n-m)])}return out.sort((a,b)=>a[1]-b[1]).slice(0,5).map(x=>x[0])};
+const freeWrite=(box,items,l,restart)=>{let i=0,clean=0;
+  const show=()=>{
+    if(i>=items.length){const pct=Math.round(clean/items.length*100);const key='wf'+l.n;if(store[key]==null||pct>store[key]){store[key]=pct;save()}
+      box.innerHTML=`<div class="q"><div class="score"><b>${pct}%</b><span>${clean} / ${items.length} recognised at first guess</span></div><p>Best free-writing score: ${store[key]}%</p><div class="row"><button class="btn" id="again">Again</button></div></div>`;$('#again').onclick=restart;return}
+    const it=items[i],info=CI[it.c];
+    const ctx=it.w?`<div class="ctx zh">${it.w[0].replaceAll(it.c,'＿')} <span class="mn" style="font-size:16px">${it.w[1]} · ${it.w[2]}</span></div>`:'';
+    box.innerHTML=`<div class="q"><div class="top"><span>Free writing</span><span>${i+1} / ${items.length}</span></div><div class="bar"><i style="width:${i/items.length*100}%"></i></div>
+      <div class="wp">${info?`<div class="py">${info[0]}</div><div class="mn">${info[1]}</div>`:''}${ctx}</div>
+      <p style="text-align:center;color:var(--soft);margin:6px 0">Write the whole character from memory, in the right stroke order, then tap Recognise.</p>
+      <canvas class="hz fw" id="cv"></canvas>
+      <div class="row" style="justify-content:center"><button class="btn" id="rec">Recognise</button><button class="btn ghost" id="und">Undo stroke</button><button class="btn ghost" id="clr">Clear</button><button class="btn ghost" id="go">Skip</button></div>
+      <div class="fb" id="fb" style="text-align:center"></div><div id="fwr"></div></div>`;
+    const cv=$('#cv'),sz=Math.floor(cv.getBoundingClientRect().width)||300,dpr=window.devicePixelRatio||1;cv.width=sz*dpr;cv.height=sz*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+    const ink='#c8102e';let S=[],cur=null,done=false;
+    const redraw=()=>{g.clearRect(0,0,sz,sz);g.lineCap=g.lineJoin='round';g.lineWidth=Math.max(8,sz/24);g.strokeStyle=ink;S.forEach(st=>{g.beginPath();st.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(st.length===1)g.lineTo(st[0][0]+.1,st[0][1]);g.stroke()})};
+    const pt=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+    cv.onpointerdown=e=>{if(done)return;cv.setPointerCapture(e.pointerId);cur=[pt(e)];S.push(cur);redraw()};
+    cv.onpointermove=e=>{if(!cur)return;cur.push(pt(e));redraw()};
+    cv.onpointerup=cv.onpointercancel=()=>{cur=null};
+    $('#und').onclick=()=>{if(!done){S.pop();redraw()}};$('#clr').onclick=()=>{if(!done){S=[];redraw()}};
+    $('#go').onclick=()=>{i++;show()};
+    $('#rec').onclick=()=>{if(done||!S.length)return;if(!CH){$('#fb').textContent='Loading stroke data… try again in a moment.';return}
+      const top=recognize(S.filter(st=>st.length>1||S.length===1));done=true;const ok=top[0]===it.c;if(ok)clean++;else{const cm=store.cm=store.cm||{};cm[it.c]=(cm[it.c]||0)+1;save()}
+      const fb=$('#fb');fb.className='fb '+(ok?'ok':'no');
+      fb.innerHTML=ok?`Recognised: <span class="zh" style="font-size:26px">${it.c}</span> Correct!`:top.includes(it.c)?`Close: it looks more like <span class="zh" style="font-size:24px">${top[0]}</span>. Check your strokes and their order.`:`Not recognised. The answer is <span class="zh" style="font-size:26px">${it.c}</span>.`;
+      $('#fwr').innerHTML=`<p style="text-align:center;color:var(--soft);margin:6px 0">Best guesses: ${top.map(c=>`<span class="zh" style="font-size:22px;${c===it.c?'color:var(--ok);font-weight:700':''}">${c}</span>`).join(' · ')}</p><div class="row" style="justify-content:center"><button class="btn ghost" id="anim">Show the stroke order</button></div><div id="an" class="hz" style="display:none;margin-top:8px"></div>`;
+      $('#anim').onclick=()=>{const an=$('#an');an.style.display='block';an.innerHTML='';const w=HanziWriter.create(an,it.c,{width:an.clientWidth||300,height:an.clientWidth||300,padding:14,strokeColor:getComputedStyle(document.body).color,charDataLoader:(ch,f)=>f(CH[ch])});w.animateCharacter()};
+      say(it.c);$('#go').textContent=i+1<items.length?'Next':'See score';$('#go').focus()};
+  };show()};
+
 /* EXERCISES */
 const EX=[
  ['mean','Meaning','Character → choose the meaning'],
@@ -677,6 +729,7 @@ const EX=[
  ['pic','Pictures','Picture → choose the word'],
  ['gen','New sentences','Sentences built from words you know'],
  ['tone','Tones by ear','Hear a word, tap each tone'],
+ ['type','Type the pinyin','Type it with tone numbers: ni3 hao3'],
  ['speak','Speaking','Say the word, the page checks it'],
  ['fill','Fill the gap','Grammar: choose the missing word'],
  ['order','Word order','Tap the words in the right order'],
@@ -731,6 +784,7 @@ const build=(k,l)=>{
   if(k==='order')return sh(o);
   if(k==='trans')return sh(t);
   if(k==='tone')return toneQs(l.v,12);
+  if(k==='type')return typeQs(l.v,12);
   if(k==='speak')return speakQs(l.v,8);
   if(k==='gen')return genQs(typeof l.n==='number'?l.n:15,8);
   const exs=sh(l.g.flatMap(g=>g.ex));
@@ -835,6 +889,15 @@ const run=(el,qs,key,gen,opt={})=>{
         r.onerror=e=>{fb.className='fb no';fb.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone is blocked here. Use the GitHub site in Chrome or Edge.':'Nothing heard — try again.';$('#mic').disabled=false};
         r.onend=()=>{if(!done)$('#mic').disabled=false};r.start()}catch(err){$('#fb').textContent='Speech recognition is not available here.'}};
     }
+    if(q.type==='type'){
+      const v=q.w;
+      el.innerHTML=`<div class="q">${head}<div class="prompt huge han zh">${S(v[0])}</div><div style="text-align:center;color:var(--soft);margin-top:-6px">${v[2]}</div>
+        <form id="tf2" style="text-align:center;margin-top:14px"><label for="pin" style="display:block;margin-bottom:6px">Type the pinyin with tone numbers (ni3 hao3), or with tone marks</label><input class="ans" id="pin" autocomplete="off" autocapitalize="off" spellcheck="false" style="text-align:center"><div id="pv" style="min-height:28px;color:var(--red);font-weight:700;font-size:20px;margin-top:6px"></div><div class="row" style="justify-content:center"><button class="btn">Check</button><button type="button" class="btn ghost" id="lis">▶ Listen</button></div></form><div class="fb" id="fb" style="text-align:center"></div><div class="row" id="nx"></div></div>`;
+      const pin=$('#pin');pin.focus();pin.oninput=()=>{$('#pv').textContent=numToMarks(pin.value.replace(/v/g,'ü'))};$('#lis').onclick=()=>say(v[0]);
+      $('#tf2').onsubmit=e=>{e.preventDefault();if(pin.disabled||!pin.value.trim())return;const got=normIn(pin.value),exp=pyNum(v[1]);const ok=got===exp;counted++;if(ok)score++;srsUpd(v[0],ok);
+        if(!ok){const a=tones(v[1]),p=tones(numToMarks(pin.value.toLowerCase().replace(/v/g,'ü')));const tc=store.tc=store.tc||{};a.forEach((t,k)=>{if(p[k]&&p[k]!==t&&strip0(sylls(v[1])[k]||'')===strip0(sylls(numToMarks(pin.value.toLowerCase()))[k]||'')){tc[t+'>'+p[k]]=(tc[t+'>'+p[k]]||0)+1}});save()}
+        pin.disabled=true;const fb=$('#fb');fb.className='fb '+(ok?'ok':'no');fb.innerHTML=`${ok?'Correct!':'Answer:'} <b>${v[1]}</b> ${curves(v[1])}`;say(v[0]);nextBtn()};
+    }
     if(q.type==='write'){
       const v=q.w,c=q.c,ctx=v[0].length>1?`<div class="ctx zh">${v[0].replaceAll(c,'＿')}</div>`:'';let helped=false,done=false;
       el.innerHTML=`<div class="q">${head}<div class="wp"><div class="py">${v[1]}</div><div class="mn">${v[2]}</div>${ctx}</div>
@@ -908,7 +971,7 @@ const reviewSet=(Ls,size,nNew)=>{const S=srs(),now=Date.now();const words=Ls.fla
   const nw=sh(words.filter(v=>!S[v[0]])).slice(0,nNew);
   let pick=[...due.slice(0,Math.max(0,size-nw.length)),...nw].slice(0,size);
   if(pick.length<size){const rest=words.filter(v=>!pick.includes(v)&&S[v[0]]&&S[v[0]].d>now).sort((a,b)=>S[a[0]].d-S[b[0]].d);pick=[...pick,...rest.slice(0,size-pick.length)]}
-  const pool=words.length>=8?words:allV;return {qs:sh(pick).map(v=>{const c=S[v[0]];return c&&c.b>=2&&Math.random()<.35&&[...v[0]].some(ch=>CH&&CH[ch])?writeQ(v):srsQ(v,pool)}),pool}};
+  const pool=words.length>=8?words:allV;return {qs:sh(pick).map(v=>{const c=S[v[0]];const r=Math.random();return c&&c.b>=2&&r<.3&&[...v[0]].some(ch=>CH&&CH[ch])?writeQ(v):c&&c.b>=2&&r<.5&&toneOK(v)?typeQs([v],1)[0]:srsQ(v,pool)}),pool}};
 const weakList=()=>{const S=srs();return Object.entries(S).filter(([w,c])=>c.x>0&&WM[w]).sort((a,b)=>(b[1].x-b[1].r*.5)-(a[1].x-a[1].r*.5)||a[1].b-b[1].b).slice(0,12).map(([w,c])=>[WM[w],c])};
 const reviewView=()=>{
   const SS=srs(),now=Date.now(),rg=store.rrange||{a:1,b:15,n:20,k:5};
@@ -960,6 +1023,9 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null
 const mergeStore=(a,b)=>{const o=JSON.parse(JSON.stringify(a));for(const k in b){const x=b[k];if(k==='cfg'||k==='trange'||k==='rrange'||k==='tlr')continue;
   if(k==='srs'){o.srs=o.srs||{};for(const w in x)if(!o.srs[w]||(x[w].t||0)>(o.srs[w].t||0))o.srs[w]=x[w]}
   else if(k==='days'){o.days=Object.assign(o.days||{},x)}
+  else if(k==='notes'){const del=Object.assign({},a.ndel||{},b.ndel||{});const m={};[...(o.notes||[]),...x].forEach(n=>{if(!m[n.id]||n.t>m[n.id].t)m[n.id]=n});o.notes=Object.values(m).filter(n=>!(del[n.id]&&del[n.id]>=n.t))}
+  else if(k==='myw'){const m={};[...(o.myw||[]),...x].forEach(w=>{m[w[0]+'|'+w[2]]=w});o.myw=Object.values(m)}
+  else if(k==='ncur'||k==='nam'){continue}
   else if(typeof x==='number'){o[k]=Math.max(o[k]??-1,x)}
   else if(x&&typeof x==='object'){o[k]=o[k]||{};for(const j in x)o[k][j]=Math.max(o[k][j]||0,x[j])}}return o};
 let syncing=false,syncT=null;const GD='hsk1-course progress',GF='hsk1-progress.json';
@@ -983,6 +1049,54 @@ const syncBox=()=>`<div class="g"><h4 style="color:var(--ink)">Automatic sync wi
   <p id="sst" style="color:var(--soft);margin:8px 0 0">${LS('hsk1last')?'Last sync: '+new Date(+LS('hsk1last')).toLocaleString():''}</p></div>`;
 const bindSync=()=>{const sc=$q('#sc');if(sc)sc.onclick=()=>{const t=$q('#tok').value.trim();if(!t)return;LS('hsk1tok',t);syncNow('connected').then(()=>route())};
   const sn=$q('#sn');if(sn)sn.onclick=()=>syncNow().then(()=>route());const sd=$q('#sd');if(sd)sd.onclick=()=>{LS('hsk1tok',null);LS('hsk1gist',null);route()}};
+
+/* NOTES + MY WORDS */
+const myw=()=>store.myw||(store.myw=[]);
+const addMyWordToData=w=>{const v=[w[0],w[1],w[2]];if(!MC.v.some(x=>x[0]===v[0]))MC.v.push(v);if(!allV.some(x=>x[0]===v[0]))allV.push([...v,'C']);if(!WM[v[0]])WM[v[0]]=[...v,'C']};
+myw().forEach(addMyWordToData);
+const dictE=()=>{const E=[...allV.map(v=>[v[0],v[1],v[2],1])];if(CIN)for(const c in CIN){const o=CIN[c];if(o.p&&/^[一-鿿]$/.test(c)&&!E.some(e=>e[0]===c))E.push([c,o.p,o.d,0])}return E};
+let DIC=null;const dic=()=>{if(!DIC||(!DIC.cin&&CIN)){DIC=dictE().map(e=>{const n=pyNum(e[1]);return {e,n,b:n.replace(/[1-5]/g,'')}});DIC.cin=!!CIN}return DIC};
+const SYLT=/(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[aeiouüvāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ:]+(?:ng|n|r)?[1-5]?'?/gi;
+const TOK=/[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüv:'1-5]+$/;
+const cands=tok=>{if(!tok||tok.length<1)return [];const marked=/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(tok),hasT=marked||/[1-5]/.test(tok);const q=marked?pyNum(tok):tok.toLowerCase().replace(/u:|ü/g,'v').replace(/[^a-z1-5]/g,'').replace(/5/g,'');const qb=q.replace(/[1-5]/g,'');
+  return dic().filter(d=>hasT?d.n.startsWith(q):d.b.startsWith(qb)).sort((a,b)=>((hasT?a.n:a.b)===(hasT?q:qb)?0:1)-((hasT?b.n:b.b)===(hasT?q:qb)?0:1)||b.e[3]-a.e[3]||a.e[0].length-b.e[0].length).slice(0,9).map(d=>d.e)};
+const notesView=()=>{
+  const N=store.notes=store.notes||[];let curId=store.ncur&&N.find(n=>n.id===store.ncur)?store.ncur:(N[0]||{}).id;
+  app.innerHTML=`<section class="hero" style="padding-bottom:18px"><div class="num">${S('笔','han')}</div><div><h2>${S('笔记','han')}</h2><div class="py">bǐjì</div><div class="en">Class notes: type pinyin, get tone marks and characters</div></div><div class="best">Notes<b>${N.length}</b></div></section>
+  <div class="g" style="margin-top:16px"><b>How to type:</b> write pinyin with tone numbers, like <code>ni3 hao3</code> → <b>nǐ hǎo</b> (use <code>v</code> for ü). Suggestions for characters appear above the text box as you type: tap one to replace the pinyin with the characters.</div>
+  <div class="nlay"><aside class="nlist"><button class="btn" id="nnew" style="width:100%">+ New note</button><div id="nl"></div></aside>
+  <section class="ned"><input id="nti" class="ans" placeholder="Title" style="width:100%;font-size:18px;font-weight:700" autocomplete="off">
+   <div class="cbar" id="cb" aria-live="polite"></div>
+   <textarea id="ntx" class="ans" style="width:100%;min-height:320px;font-size:20px;line-height:1.6" placeholder="Start typing: wo3 xue2xi2 han4yu3" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+   <div class="row"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="nam" ${store.nam===false?'':'checked'} style="width:22px;height:22px"> Turn tone numbers into tone marks</label></div>
+   <div class="row"><button class="btn ghost" id="ncp">Copy note</button><button class="btn ghost" id="nsp">▶ Read Chinese aloud</button><button class="btn ghost" id="ndl">Delete note</button><span id="nst" style="color:var(--soft);align-self:center;font-size:14px"></span></div>
+  </section></div>
+  <h3>My words</h3><p style="color:var(--soft);margin-top:0">Save words from your notes: they join the <a href="#my-class">My class</a> lesson, its exercises and the Smart review.</p>
+  <form class="g mwf" id="mwf"><label>Characters<input id="mwh" class="ans zh" required autocomplete="off"></label><label>Pinyin (numbers OK)<input id="mwp" class="ans" required autocomplete="off" autocapitalize="off"></label><label>Meaning<input id="mwm" class="ans" required autocomplete="off"></label><button class="btn">Save word</button></form>
+  <div class="vgrid" id="mwl"></div>`;
+  const nl=$('#nl'),ti=$('#nti'),tx=$('#ntx'),cb=$('#cb'),st=$('#nst');
+  const cur=()=>N.find(n=>n.id===curId);
+  const list=()=>{nl.innerHTML=N.length?N.slice().sort((a,b)=>b.t-a.t).map(n=>`<button class="nli ${n.id===curId?'on':''}" data-id="${n.id}"><b>${(n.title||'Untitled').replace(/</g,'&lt;')}</b><small>${new Date(n.t).toLocaleDateString()}</small></button>`).join(''):'<p style="color:var(--soft)">No notes yet.</p>';nl.querySelectorAll('.nli').forEach(b=>b.onclick=()=>{curId=b.dataset.id;store.ncur=curId;save();load()})};
+  const load=()=>{const n=cur();ti.value=n?n.title:'';tx.value=n?n.body:'';ti.disabled=tx.disabled=!n;cb.innerHTML='';list()};
+  let tm=null;const persist=()=>{const n=cur();if(!n)return;n.title=ti.value;n.body=tx.value;n.t=Date.now();clearTimeout(tm);st.textContent='Saving…';tm=setTimeout(()=>{save();st.textContent='Saved';list()},500)};
+  $('#nnew').onclick=()=>{const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),title:'Class '+new Date().toLocaleDateString(),body:''};N.push(n);curId=n.id;store.ncur=n.id;save();load();tx.focus()};
+  ti.oninput=persist;
+  const showC=()=>{const c=tx.selectionStart;const before=tx.value.slice(0,c);const m=before.match(TOK);const tok=m?m[0].replace(/^'+/,''):'';let cs=tok?cands(tok):[],use=tok.length;
+    if(tok&&!cs.length){const pcs=tok.match(SYLT)||[];for(let k=pcs.length-1;k>=1&&!cs.length;k--){const pre=pcs.slice(0,k).join('');const at=tok.indexOf(pre);if(at!==0)continue;cs=cands(pre);use=pre.length}}
+    cb.innerHTML=cs.length?cs.map((e,k)=>`<button type="button" class="cd" data-k="${k}"><span class="zh">${e[0]}</span><small>${e[1]}</small></button>`).join(''):(tok?'<span style="color:var(--soft);font-size:14px">No suggestion</span>':'');
+    cb.querySelectorAll('.cd').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();const e=cs[+b.dataset.k];const c2=tx.selectionStart;const bf=tx.value.slice(0,c2),af=tx.value.slice(c2);const t2=((bf.match(TOK)||[''])[0]).replace(/^'+/,'');const st0=bf.length-t2.length;tx.value=bf.slice(0,st0)+e[0]+bf.slice(st0+use)+af;const p=st0+e[0].length+(bf.length-st0-use);tx.setSelectionRange(p,p);persist();tx.focus();showC()})};
+  tx.oninput=e=>{if($('#nam').checked&&e.data&&/[1-5]/.test(e.data)){const c=tx.selectionStart;const bf=tx.value.slice(0,c),af=tx.value.slice(c);const m=bf.match(/([a-zA-ZüÜv:]+)([1-5])$/);if(m&&/[aeiouüvAEIOUÜV]/.test(m[1])){const rep=e.data==='5'?m[1].replace(/v/g,'ü'):markSyl(m[1],m[2]);const nb=bf.slice(0,bf.length-m[0].length)+rep;tx.value=nb+af;tx.setSelectionRange(nb.length,nb.length)}}persist();showC()};
+  tx.onclick=tx.onkeyup=e=>{if(!e.key||/Arrow|Home|End/.test(e.key))showC()};
+  $('#nam').onchange=e=>{store.nam=e.target.checked;save()};
+  $('#ncp').onclick=async e=>{try{await navigator.clipboard.writeText((ti.value?ti.value+'\n\n':'')+tx.value);e.target.textContent='Copied!'}catch(err){tx.select();st.textContent='Press Ctrl+C to copy.'}};
+  $('#nsp').onclick=()=>{const zh=(tx.value.match(/[一-鿿，。？！]+/g)||[]).join('，');if(zh)tts(zh,tx)};
+  let arm=false;$('#ndl').onclick=e=>{if(!cur())return;if(!arm){arm=true;e.target.textContent='Click again to delete';return}arm=false;e.target.textContent='Delete note';const i=N.findIndex(n=>n.id===curId);N.splice(i,1);(store.ndel=store.ndel||{})[curId]=Date.now();curId=(N[0]||{}).id;save();load()};
+  const mwp=$('#mwp');mwp.oninput=e=>{if(e.data&&/[1-5]/.test(e.data)){const c=mwp.selectionStart;const v=numToMarks(mwp.value.replace(/v/g,'ü'));if(v!==mwp.value){mwp.value=v;mwp.setSelectionRange(v.length,v.length)}}};
+  const words=()=>{const W=myw();$('#mwl').innerHTML=W.length?W.map((w,k)=>`<div class="vc" data-say="${w[0]}"><div class="h han zh">${w[0]}</div><div class="p">${w[1]}</div><div class="m">${w[2]}</div><button class="chip" data-del="${k}" style="margin-top:6px">Remove</button></div>`).join(''):'<p style="color:var(--soft)">No saved words yet.</p>';
+    $('#mwl').querySelectorAll('[data-del]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const w=W.splice(+b.dataset.del,1)[0];const i=MC.v.findIndex(x=>x[0]===w[0]&&x[2]===w[2]);if(i>=0&&i>=25)MC.v.splice(i,1);save();words()})};
+  $('#mwf').onsubmit=e=>{e.preventDefault();const h=$('#mwh').value.trim(),p=numToMarks($('#mwp').value.trim().replace(/v/g,'ü')),m=$('#mwm').value.trim();if(!h||!p||!m)return;const w=[h,p,m,Date.now()];myw().push(w);addMyWordToData(w);DIC=null;save();e.target.reset();words()};
+  words();load();
+};
 
 /* NUMBERS */
 const numbersView=()=>{
@@ -1071,7 +1185,7 @@ const route=()=>{
   const id=views.some(v=>v.id===h)?h:'lesson-1';
   drawNav(id);
   if(id.startsWith('lesson-')){const l=L[+id.split('-')[1]-1];lessonView(l)}
-  else if(id==='numbers')numbersView();else if(id==='review')reviewView();else if(id==='my-class')lessonView(MC);else if(id==='tones')tonesView();else testView();
+  else if(id==='numbers')numbersView();else if(id==='review')reviewView();else if(id==='my-class')lessonView(MC);else if(id==='tones')tonesView();else if(id==='notes')notesView();else testView();
 };
 addEventListener('hashchange',()=>{tab='vocab';route();scrollTo({top:0})});
 route();
