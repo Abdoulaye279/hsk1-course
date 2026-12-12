@@ -1076,7 +1076,7 @@ const bindSync=()=>{const sc=$q('#sc');if(sc)sc.onclick=()=>{const t=$q('#tok').
 
 /* NOTES + MY WORDS */
 const myw=()=>store.myw||(store.myw=[]);
-const addMyWordToData=w=>{RKM=null;const v=[w[0],w[1],w[2]];if(!MC.v.some(x=>x[0]===v[0]))MC.v.push(v);if(!allV.some(x=>x[0]===v[0]))allV.push([...v,'C']);if(!WM[v[0]])WM[v[0]]=[...v,'C']};
+let RKM=null;const addMyWordToData=w=>{RKM=null;const v=[w[0],w[1],w[2]];if(!MC.v.some(x=>x[0]===v[0]))MC.v.push(v);if(!allV.some(x=>x[0]===v[0]))allV.push([...v,'C']);if(!WM[v[0]])WM[v[0]]=[...v,'C']};
 myw().forEach(addMyWordToData);
 const dictE=()=>{const E=[...allV.map(v=>[v[0],v[1],v[2],1])];if(CIN)for(const c in CIN){const o=CIN[c];if(o.p&&/^[一-鿿]$/.test(c)&&!E.some(e=>e[0]===c))E.push([c,o.p,o.d,0])}return E};
 let DIC=null;const dic=()=>{if(!DIC||(!DIC.cin&&CIN)){DIC=dictE().map(e=>{const n=pyNum(e[1]);return {e,n,b:n.replace(/[1-5]/g,'')}});DIC.cin=!!CIN}return DIC};
@@ -1085,7 +1085,7 @@ const TOK=/[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüv:'1-5]+$/;
 let FD=null,FDL=false;const loadFD=cb=>{if(FD){cb&&cb();return}if(FDL)return;FDL=true;fetch('dict.json').then(r=>r.json()).then(j=>{const a=j.d||j;FD={ph:new Set(j.p||[]),z:a.map(x=>x[0]),k:a.map(x=>x[1]),b:a.map(x=>x[1].replace(/[1-4]/g,'')),e:a.map(x=>x[2])};cb&&cb()}).catch(()=>{FDL=false})};
 let PYW=null;const pyMap=()=>{if(PYW&&PYW.full===!!FD)return PYW;const m=new Map();allV.forEach(v=>{const z=v[0].replace(/[^\u4e00-\u9fff]/g,'');if(z&&!m.has(z))m.set(z,v[1])});myw().forEach(w=>m.set(w[0],w[1]));XP.forEach(x=>m.set(x[0],x[1]));if(FD)for(let i=0;i<FD.z.length;i++)if(!m.has(FD.z[i]))m.set(FD.z[i],numToMarks(FD.k[i]));if(CIN)for(const c in CIN)if(!m.has(c)&&CIN[c].p)m.set(c,CIN[c].p);PYW=m;m.full=!!FD;return m};
 const XP=[['中国人','Zhōngguó rén','Chinese (person)'],['美国人','Měiguó rén','American (person)'],['哪国人','nǎ guó rén','from which country'],['多少钱','duōshao qián','how much (money)'],['什么时候','shénme shíhou','when'],['几点','jǐ diǎn','what time'],['几号','jǐ hào','what date'],['星期几','xīngqī jǐ','what day of the week'],['做饭','zuò fàn','to cook'],['吃饭','chī fàn','to eat a meal'],['看书','kàn shū','to read'],['打电话','dǎ diànhuà','to phone'],['下雨','xià yǔ','to rain'],['多大','duō dà','how old']];
-let RKM=null;const rankMap=()=>{if(RKM&&RKM.full===!!FD)return RKM;const m=new Map();if(FD)for(let i=0;i<FD.z.length;i++)if(!m.has(FD.z[i]))m.set(FD.z[i],i);allV.forEach(v=>{const z=v[0].replace(/[^\u4e00-\u9fff]/g,'');if(z)m.set(z,Math.min(m.get(z)??1e9,3))});myw().forEach(w=>m.set(w[0],3));XP.forEach(x=>m.set(x[0],2));RKM=m;m.full=!!FD;return m};
+const rankMap=()=>{if(RKM&&RKM.full===!!FD)return RKM;const m=new Map();if(FD)for(let i=0;i<FD.z.length;i++)if(!m.has(FD.z[i]))m.set(FD.z[i],i);allV.forEach(v=>{const z=v[0].replace(/[^\u4e00-\u9fff]/g,'');if(z)m.set(z,Math.min(m.get(z)??1e9,3))});myw().forEach(w=>m.set(w[0],3));XP.forEach(x=>m.set(x[0],2));RKM=m;m.full=!!FD;return m};
 const segPy=run=>{const pm=pyMap(),rk=rankMap(),n=run.length;const best=Array(n+1).fill(null);best[0]={c:0,w:[]};
   for(let i=0;i<n;i++){if(!best[i])continue;for(let k=1;k<=4&&i+k<=n;k++){const w=run.slice(i,i+k);const r=rk.get(w);let c;if(r!==undefined)c=2+Math.log10(r+30);else if(k===1)c=pm.has(w)?6.5:10;else continue;c+=best[i].c;if(!best[i+k]||c<best[i+k].c)best[i+k]={c,w:[...best[i].w,w]}}}
   return (best[n]?best[n].w:[...run]).map(w=>[w,pm.get(w)||''])};
