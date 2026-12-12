@@ -6,15 +6,19 @@ Live site: https://abdoulaye279.github.io/hsk1-course/
 
 ## What's inside
 
-For each of the 15 lessons:
+For each of the 15 lessons, plus a **My class** section with words from class notes:
 
 - **Vocabulary**: characters, pinyin, meaning, a picture and audio for each word.
 - **Grammar**: every rule with its sentence pattern and examples you can listen to.
 - **Exercises**: meaning, character, pictures, tones, listening, dictation (pinyin), fill the gap, word order, translation, plus an "All in one" lesson test.
 - **Writing**: draw each character stroke by stroke; strokes and stroke order are checked.
-- **Flashcards**.
+- **Dialogue**: an original short dialogue with audio and comprehension questions.
+- **Character breakdown**: parts, radical, origin and related words for each character.
+- **Flashcards**, tone curves, and extra exercises: tones by ear, speaking (speech recognition in Chrome/Edge), new sentences generated from known words.
 
-There is a **Smart review** page (spaced repetition: words you miss come back sooner, words you know come back later, with mastery per lesson, your weakest words and a way to copy your progress to another device), a **Numbers** page (0–100, 二 vs 两, tone changes of 一, a number trainer) and a **final test** covering all 15 lessons. Best scores are saved in the browser.
+There is a **Smart review** page (spaced repetition with writing reviews, mastery per lesson, your weakest words, an analysis of the words, grammar words and tones you confuse, and progress sync through a private GitHub Gist), a **Tones** page (tone curves, tones by ear, minimal pairs), a **Numbers** page (0–100, 二 vs 两, tone changes of 一, a number trainer) and a **final test** covering all 15 lessons. Best scores are saved in the browser.
+
+Settings (⚙): theme, character size, audio speed. The site can be installed as an app and works offline.
 
 ## Adding your own pictures
 
@@ -36,3 +40,5 @@ Put one image per word in the `images/` folder, named with the word's characters
 - Stroke animation and checking: [Hanzi Writer](https://hanziwriter.org) by David Chanin, MIT licence (`LICENSE-hanzi-writer-MIT.txt`).
 - Stroke data: Hanzi Writer data, derived from the Make Me a Hanzi project and Arphic fonts, Arphic Public License (`LICENSE-stroke-data-ARPHICPL.txt`).
 - Illustrations: drawn for this site (original). Other pictograms: your system emoji font.
+
+- Character breakdowns: Make Me a Hanzi dictionary data, GNU LGPL v3 (`LICENSE-character-data-*.txt`).
