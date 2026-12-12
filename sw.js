@@ -1,4 +1,4 @@
-const C='hsk1-v12';
+const C='hsk1-v13';
 const FILES=['./','index.html','audio.json','chars.json','hw.js','cinfo.json','dict.json','hwm.json','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

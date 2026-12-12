@@ -1071,11 +1071,11 @@ const PUBF='hsk1-shared-notes.json';
 const siteOwner=()=>{const m=location.hostname.match(/^([^.]+)\.github\.io$/i);return m?m[1]:'Abdoulaye279'};
 const sharedNow=()=>JSON.stringify((store.notes||[]).filter(n=>n.shared).map(n=>({id:n.id,title:n.title||'',body:n.body||'',t:n.t})).sort((a,b)=>b.t-a.t));
 let pubT=null;
-const publishNotes=async()=>{const body=sharedNow();if(!LS('hsk1tok')||body===(LS('hsk1pubsig')||'[]'))return;const st=$q('#npst');const say_=t=>{if(st)st.textContent=t};say_('Publishing shared notes…');
+const publishNotes=async()=>{const body=sharedNow();if(!LS('hsk1tok')||body===(LS('hsk1pubsig')||'[]'))return;const st=$q('#npst');const say_=t=>{if(st){st.dataset.msg='1';st.textContent=t}};say_('Publishing shared notes…');
   try{const files={[PUBF]:{content:JSON.stringify({owner:siteOwner(),updated:Date.now(),notes:JSON.parse(body)},null,1)}};let id=LS('hsk1pub');
     if(!id){const mine=await gh('/gists?per_page=100');const g=mine.find(g=>g.files&&g.files[PUBF]);id=g&&g.id}
     if(id)await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files})});else id=(await gh('/gists',{method:'POST',body:JSON.stringify({public:true,description:'HSK 1 course: shared class notes',files})})).id;
-    LS('hsk1pub',id);LS('hsk1pubsig',body);say_('Shared notes published: visible to everyone on the site.')}catch(e){say_('Could not publish shared notes ('+e.message+'). Check the GitHub connection in Smart review.')}};
+    LS('hsk1pub',id);LS('hsk1pubsig',body);say_('Shared notes published: visible to everyone on the site.')}catch(e){say_(e.message==='401'?'GitHub refused the token: it needs the "gist" permission.':'Could not publish shared notes ('+e.message+'). This works on the GitHub site, not on the Claude page.')}};
 window.pubSoon=()=>{if(!LS('hsk1tok')||sharedNow()===(LS('hsk1pubsig')||'[]'))return;clearTimeout(pubT);pubT=setTimeout(publishNotes,4000)};
 const loadShared=async()=>{let d=null;try{d=JSON.parse(LS('hsk1shc')||'null')}catch(e){}
   try{const pub=await fetch('https://api.github.com/users/'+siteOwner()+'/gists?per_page=100').then(r=>r.ok?r.json():[]);const g=pub.find(g=>g.files&&g.files[PUBF]);
@@ -1224,7 +1224,7 @@ const notesView=()=>{
    <p id="fdst" style="color:var(--soft);margin:8px 0 0">Loading the full dictionary (4 MB, once)…</p>
   </details>
   <div class="nlay"><aside class="nlist"><button class="btn" id="nnew" style="width:100%">+ New note</button><div id="nl"></div></aside>
-  <section class="ned"><input id="nti" class="ans" placeholder="Title" style="width:100%;font-size:18px;font-weight:700" autocomplete="off"><div class="row" style="margin:6px 0"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="nsh" style="width:22px;height:22px"> Share this note with everyone who visits the site</label></div><p id="npst" style="color:var(--soft);margin:0 0 6px;font-size:14px">${LS('hsk1tok')?'':'To publish shared notes, connect GitHub once in <a href="#review">Smart review → Automatic sync</a>.'}</p>
+  <section class="ned"><input id="nti" class="ans" placeholder="Title" style="width:100%;font-size:18px;font-weight:700" autocomplete="off"><div class="row" style="margin:6px 0"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="nsh" style="width:22px;height:22px"> Share this note with everyone who visits the site</label></div><div id="npst" style="color:var(--soft);margin:0 0 6px;font-size:14px"></div>
    <div class="row" style="margin-top:6px"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="npv" ${store.npv===false?'':'checked'} style="width:22px;height:22px"> Show the note with pinyin</label><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="ntr" ${store.ntr===false?'':'checked'} style="width:22px;height:22px"> Show the English meaning</label></div>
    <div class="pyv" id="pyv" aria-live="polite"></div>
    <div class="cbar" id="cb" aria-live="polite"></div>
@@ -1245,12 +1245,15 @@ const notesView=()=>{
   const nl=$('#nl'),ti=$('#nti'),tx=$('#ntx'),cb=$('#cb'),st=$('#nst');
   const cur=()=>N.find(n=>n.id===curId);
   const list=()=>{nl.innerHTML=N.length?N.slice().sort((a,b)=>b.t-a.t).map(n=>`<button class="nli ${n.id===curId?'on':''}" data-id="${n.id}"><b>${n.shared?'🔗 ':''}${(n.title||'Untitled').replace(/</g,'&lt;')}</b><small>${new Date(n.t).toLocaleDateString()}</small></button>`).join(''):'<p style="color:var(--soft)">No notes yet.</p>';nl.querySelectorAll('.nli').forEach(b=>b.onclick=()=>{curId=b.dataset.id;store.ncur=curId;save();load()})};
-  $('#nsh').onchange=e=>{const n=cur();if(!n)return;n.shared=e.target.checked;save();list();if(!LS('hsk1tok'))$('#npst').innerHTML=n.shared?'Marked as shared. To publish it, connect GitHub once in <a href="#review">Smart review → Automatic sync</a>.':''};
-  const load=()=>{const n=cur();ti.value=n?n.title:'';$('#nsh').checked=!!(n&&n.shared);$('#nsh').disabled=!n;tx.value=n?n.body:'';ti.disabled=tx.disabled=!n;cb.innerHTML='';list();if(typeof pv==='function')pv()};
+  $('#nsh').onchange=e=>{const n=cur();if(!n)return;n.shared=e.target.checked;save();list();pubBox()};
+  const pubBox=()=>{const b=$('#npst'),n=cur();if(LS('hsk1tok')){if(!b.dataset.msg)b.textContent=n&&n.shared?'Shared notes are published to My class for everyone.':'';return}
+    b.innerHTML=n&&n.shared?`<div class="g" style="border-color:var(--red);margin:4px 0"><b style="color:var(--red)">Not visible to others yet.</b> Shared notes are published through your GitHub account. Paste a GitHub token once (github.com → Settings → Developer settings → Personal access tokens → Tokens (classic), with only the <b>gist</b> permission). It is kept in this browser only.<div class="row"><input id="ptok" type="password" class="ans" style="flex:1;font-size:16px" autocomplete="off" placeholder="ghp_…"><button type="button" class="btn" id="pcon">Connect and publish</button></div></div>`:'';
+    const c=$q('#pcon');if(c)c.onclick=async()=>{const t=$q('#ptok').value.trim();if(!t)return;LS('hsk1tok',t);b.dataset.msg='1';b.textContent='Connecting…';await syncNow('connected');await publishNotes();if(!LS('hsk1pubsig')||LS('hsk1pubsig')==='[]'){}setTimeout(()=>{delete b.dataset.msg},8000)}};
+  const load=()=>{const n=cur();ti.value=n?n.title:'';$('#nsh').checked=!!(n&&n.shared);$('#nsh').disabled=!n;pubBox();tx.value=n?n.body:'';ti.disabled=tx.disabled=!n;cb.innerHTML='';list();if(typeof pv==='function')pv()};
   const autoAdd=()=>{const n=addNoteToMy(tx.value);if(n){st.textContent=`Saved · ${n} new word${n>1?'s':''} added to My class`}};
   tx.addEventListener('blur',autoAdd);addEventListener('hashchange',autoAdd,{once:true});addEventListener('pagehide',autoAdd);
   let tm=null;const persist=()=>{if(typeof pvSoon==='function')pvSoon();const n=cur();if(!n)return;n.title=ti.value;n.body=tx.value;n.t=Date.now();clearTimeout(tm);st.textContent='Saving…';tm=setTimeout(()=>{save();st.textContent='Saved';list()},500)};
-  $('#nnew').onclick=()=>{const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),title:'Class '+new Date().toLocaleDateString(),body:''};N.push(n);curId=n.id;store.ncur=n.id;save();load();tx.focus()};
+  $('#nnew').onclick=()=>{const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),title:'Class notes',body:'',shared:true};N.push(n);curId=n.id;store.ncur=n.id;save();load();tx.focus()};
   ti.oninput=persist;
   let page=0,whole=null;const showC=(keepPage)=>{if(!keepPage)page=0;const c=tx.selectionStart;const before=tx.value.slice(0,c);
     const sp=(before.match(SPAN)||[''])[0].replace(/^\s+/,'');const pyOnly=sp&&!/[A-Z]/.test(sp)&&sp.split(/[\s']+/).filter(Boolean).every(c=>(c.match(SYLT)||[]).join('').length===c.length);const sen=pyOnly&&parseSyl(sp).length>=2?sentence(sp):null;whole=sen?{zh:sen.zh,py:sen.py,en:sen.en,len:sp.length}:null;const m=before.match(TOK);const tok=m?m[0].replace(/^'+/,''):'';let cs=tok?cands(tok):[],use=tok.length,pred=false;
