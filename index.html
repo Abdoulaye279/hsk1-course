@@ -403,6 +403,159 @@ fb:[['我要一___咖啡。',['杯','张','本'],0,"I'd like a cup of coffee."],
 wo:[[['我','想','做饭'],'I want to cook.'],[['我','用','微信','付钱'],'I pay with WeChat.'],[['你','下午','想','做','什么'],'What do you want to do this afternoon?'],[['我','去','超市','买','酸奶'],"I'm going to the supermarket to buy yogurt."]],
 tr:[['Cash or card?','现金还是刷卡？','Xiànjīn háishi shuā kǎ?'],['a pair of chopsticks','一双筷子','yì shuāng kuàizi'],['Good night!','晚安！','Wǎn\'ān!'],['I go to the library in the evening.','我晚上去图书馆。','Wǒ wǎnshang qù túshūguǎn.']]};
 
+// Useful expressions per lesson, written for this site (HSK 1 words). [characters, pinyin, English, usage note]
+const EXP={
+1:[['你好！','Nǐ hǎo!','Hello!','The everyday greeting, any time of day.'],
+['您好！','Nín hǎo!','Hello! (polite)','To a teacher, an older person or a customer.'],
+['你们好！','Nǐmen hǎo!','Hello, everyone!','Greeting a group.'],
+['老师好！','Lǎoshī hǎo!','Hello, teacher!','Title + 好 greets someone by their role.'],
+['大家好！','Dàjiā hǎo!','Hello, everybody!','To a class or an audience.'],
+['对不起！','Duìbuqǐ!','Sorry!','A real apology.'],
+['没关系。','Méi guānxi.','It doesn\'t matter.','The usual answer to 对不起.'],
+['你好吗？','Nǐ hǎo ma?','How are you?','Less common than 你好; used with people you know.'],
+['我很好，你呢？','Wǒ hěn hǎo, nǐ ne?','I\'m fine, and you?','呢 sends the same question back.'],
+['不好意思。','Bù hǎoyìsi.','Excuse me / sorry (light).','For small things: getting past someone, a small mistake.']],
+2:[['谢谢！','Xièxie!','Thanks!',''],
+['谢谢你！','Xièxie nǐ!','Thank you!',''],
+['不客气。','Bú kèqi.','You\'re welcome.','The standard reply to 谢谢.'],
+['不用谢。','Búyòng xiè.','No need to thank me.','Another reply to 谢谢.'],
+['再见！','Zàijiàn!','Goodbye!',''],
+['明天见！','Míngtiān jiàn!','See you tomorrow!','Time word + 见 = see you then.'],
+['下午见！','Xiàwǔ jiàn!','See you this afternoon!',''],
+['一会儿见！','Yíhuìr jiàn!','See you in a bit!',''],
+['太谢谢你了！','Tài xièxie nǐ le!','Thank you so much!','太…了 makes it stronger.'],
+['没事。','Méi shì.','It\'s nothing / no problem.','Casual reply to thanks or sorry.']],
+3:[['你叫什么名字？','Nǐ jiào shénme míngzi?','What\'s your name?',''],
+['我叫……','Wǒ jiào……','My name is…','Add your name.'],
+['您贵姓？','Nín guì xìng?','May I ask your surname?','Polite; answer 我姓…'],
+['我姓王。','Wǒ xìng Wáng.','My surname is Wang.',''],
+['你是哪国人？','Nǐ shì nǎ guó rén?','Which country are you from?',''],
+['我是中国人。','Wǒ shì Zhōngguó rén.','I\'m Chinese.','Country + 人 = a person from there.'],
+['我是法国人。','Wǒ shì Fǎguó rén.','I\'m French.',''],
+['认识你很高兴。','Rènshi nǐ hěn gāoxìng.','Nice to meet you.',''],
+['我也很高兴。','Wǒ yě hěn gāoxìng.','Nice to meet you too.','也 = also, goes before the verb.'],
+['你是学生吗？','Nǐ shì xuésheng ma?','Are you a student?','吗 turns a sentence into a yes/no question.']],
+4:[['她是谁？','Tā shì shéi?','Who is she?',''],
+['他是我的朋友。','Tā shì wǒ de péngyou.','He is my friend.',''],
+['她是我的汉语老师。','Tā shì wǒ de Hànyǔ lǎoshī.','She is my Chinese teacher.',''],
+['这是我同学。','Zhè shì wǒ tóngxué.','This is my classmate.','With close people 的 is often dropped.'],
+['那是谁的书？','Nà shì shéi de shū?','Whose book is that?',''],
+['这是我的。','Zhè shì wǒ de.','This is mine.','的 alone = mine/yours…'],
+['你的老师是哪国人？','Nǐ de lǎoshī shì nǎ guó rén?','Where is your teacher from?',''],
+['我来介绍一下。','Wǒ lái jièshào yíxià.','Let me introduce…','Before introducing someone.'],
+['他不是老师，是医生。','Tā bú shì lǎoshī, shì yīshēng.','He\'s not a teacher, he\'s a doctor.',''],
+['我们是同学。','Wǒmen shì tóngxué.','We are classmates.','']],
+5:[['你家有几口人？','Nǐ jiā yǒu jǐ kǒu rén?','How many people are in your family?','口 counts family members.'],
+['我家有四口人。','Wǒ jiā yǒu sì kǒu rén.','There are four people in my family.',''],
+['你今年多大？','Nǐ jīnnián duō dà?','How old are you?','Between people of similar age.'],
+['你几岁了？','Nǐ jǐ suì le?','How old are you? (to a child)','几 is for small numbers.'],
+['您多大年纪了？','Nín duō dà niánjì le?','How old are you? (to an elder)','Polite form.'],
+['我今年二十岁。','Wǒ jīnnián èrshí suì.','I\'m twenty this year.',''],
+['你有孩子吗？','Nǐ yǒu háizi ma?','Do you have children?',''],
+['我有一个女儿。','Wǒ yǒu yí ge nǚ\'ér.','I have a daughter.',''],
+['我没有哥哥。','Wǒ méiyǒu gēge.','I don\'t have an older brother.','有 is negated with 没, never 不.'],
+['她女儿很漂亮。','Tā nǚ\'ér hěn piàoliang.','Her daughter is very pretty.','']],
+6:[['你会说汉语吗？','Nǐ huì shuō Hànyǔ ma?','Can you speak Chinese?','会 = can (a learned skill).'],
+['我会说一点儿汉语。','Wǒ huì shuō yìdiǎnr Hànyǔ.','I can speak a little Chinese.',''],
+['我不会写汉字。','Wǒ bú huì xiě Hànzì.','I can\'t write Chinese characters.',''],
+['请再说一遍。','Qǐng zài shuō yí biàn.','Please say it again.','Very useful in class.'],
+['请说慢一点儿。','Qǐng shuō màn yìdiǎnr.','Please speak a bit slower.',''],
+['这个字怎么读？','Zhège zì zěnme dú?','How do you read this character?',''],
+['这个字怎么写？','Zhège zì zěnme xiě?','How do you write this character?',''],
+['……用汉语怎么说？','…… yòng Hànyǔ zěnme shuō?','How do you say … in Chinese?','Put the word before 用.'],
+['我听不懂。','Wǒ tīng bu dǒng.','I don\'t understand (what I hear).',''],
+['中国菜很好吃。','Zhōngguó cài hěn hǎochī.','Chinese food is delicious.','']],
+7:[['今天几号？','Jīntiān jǐ hào?','What\'s the date today?',''],
+['今天星期几？','Jīntiān xīngqī jǐ?','What day is it today?',''],
+['今天九月一号。','Jīntiān jiǔ yuè yī hào.','Today is September 1st.','Month first, then day.'],
+['明天星期六。','Míngtiān xīngqīliù.','Tomorrow is Saturday.',''],
+['你的生日是几月几号？','Nǐ de shēngrì shì jǐ yuè jǐ hào?','When is your birthday?',''],
+['生日快乐！','Shēngrì kuàilè!','Happy birthday!',''],
+['我们什么时候去？','Wǒmen shénme shíhou qù?','When do we go?',''],
+['昨天是星期天。','Zuótiān shì xīngqītiān.','Yesterday was Sunday.',''],
+['周末快乐！','Zhōumò kuàilè!','Have a nice weekend!',''],
+['我去学校看书。','Wǒ qù xuéxiào kàn shū.','I\'m going to school to read.','去 + place + action.']],
+8:[['你想喝什么？','Nǐ xiǎng hē shénme?','What would you like to drink?',''],
+['我想喝茶。','Wǒ xiǎng hē chá.','I\'d like some tea.','想 = would like to.'],
+['我要一杯咖啡。','Wǒ yào yì bēi kāfēi.','I\'d like a cup of coffee.','要 is stronger: I want / I\'ll have.'],
+['这个多少钱？','Zhège duōshao qián?','How much is this?',''],
+['太贵了！','Tài guì le!','Too expensive!',''],
+['便宜一点儿吧。','Piányi yìdiǎnr ba.','Make it a bit cheaper, OK?','For bargaining.'],
+['一共多少钱？','Yígòng duōshao qián?','How much altogether?',''],
+['可以刷卡吗？','Kěyǐ shuā kǎ ma?','Can I pay by card?',''],
+['我想买一个杯子。','Wǒ xiǎng mǎi yí ge bēizi.','I want to buy a cup.',''],
+['我吃饱了。','Wǒ chī bǎo le.','I\'m full.','']],
+9:[['你在哪儿工作？','Nǐ zài nǎr gōngzuò?','Where do you work?','在 + place + verb.'],
+['我在医院工作。','Wǒ zài yīyuàn gōngzuò.','I work in a hospital.',''],
+['你住在哪儿？','Nǐ zhù zài nǎr?','Where do you live?',''],
+['我住在北京。','Wǒ zhù zài Běijīng.','I live in Beijing.',''],
+['你做什么工作？','Nǐ zuò shénme gōngzuò?','What do you do (for work)?',''],
+['我是学生。','Wǒ shì xuésheng.','I\'m a student.',''],
+['你的猫在哪儿？','Nǐ de māo zài nǎr?','Where is your cat?',''],
+['他在家。','Tā zài jiā.','He\'s at home.',''],
+['他不在。','Tā bú zài.','He\'s not here.','Common on the phone.'],
+['商店在学校前面。','Shāngdiàn zài xuéxiào qiánmiàn.','The shop is in front of the school.','']],
+10:[['我能坐这儿吗？','Wǒ néng zuò zhèr ma?','Can I sit here?',''],
+['请坐。','Qǐng zuò.','Please sit down.',''],
+['可以吗？','Kěyǐ ma?','Is that OK?',''],
+['当然可以。','Dāngrán kěyǐ.','Of course.',''],
+['桌子上有什么？','Zhuōzi shang yǒu shénme?','What\'s on the table?','Place + 有 + thing.'],
+['桌子上有一个电脑。','Zhuōzi shang yǒu yí ge diànnǎo.','There is a computer on the table.',''],
+['杯子在桌子下面。','Bēizi zài zhuōzi xiàmiàn.','The cup is under the table.',''],
+['这儿有人吗？','Zhèr yǒu rén ma?','Is this seat taken?','Literally: is there someone here?'],
+['请进。','Qǐng jìn.','Come in, please.',''],
+['我能看看吗？','Wǒ néng kànkan ma?','Can I have a look?','Doubling the verb softens it.']],
+11:[['现在几点？','Xiànzài jǐ diǎn?','What time is it now?',''],
+['现在三点。','Xiànzài sān diǎn.','It\'s three o\'clock.',''],
+['八点半。','Bā diǎn bàn.','Half past eight.',''],
+['差五分十点。','Chà wǔ fēn shí diǎn.','Five to ten.','差 = minus.'],
+['你几点起床？','Nǐ jǐ diǎn qǐ chuáng?','What time do you get up?',''],
+['我七点吃早饭。','Wǒ qī diǎn chī zǎofàn.','I have breakfast at seven.','Time goes before the verb.'],
+['我们几点去？','Wǒmen jǐ diǎn qù?','What time are we going?',''],
+['我没有时间。','Wǒ méiyǒu shíjiān.','I don\'t have time.',''],
+['快点儿！','Kuài diǎnr!','Hurry up!',''],
+['来不及了。','Lái bu jí le.','There\'s no time / too late.','']],
+12:[['今天天气怎么样？','Jīntiān tiānqì zěnmeyàng?','How\'s the weather today?',''],
+['今天很热。','Jīntiān hěn rè.','It\'s hot today.',''],
+['今天太冷了。','Jīntiān tài lěng le.','It\'s too cold today.',''],
+['明天会下雨吗？','Míngtiān huì xià yǔ ma?','Will it rain tomorrow?','会 here = will (likely).'],
+['明天不会下雨。','Míngtiān bú huì xià yǔ.','It won\'t rain tomorrow.',''],
+['外面下雨了。','Wàimiàn xià yǔ le.','It\'s started raining outside.','了 = a new situation.'],
+['你身体怎么样？','Nǐ shēntǐ zěnmeyàng?','How\'s your health?',''],
+['我身体很好。','Wǒ shēntǐ hěn hǎo.','I\'m in good health.',''],
+['多喝水。','Duō hē shuǐ.','Drink plenty of water.','Advice to someone sick.'],
+['天气真好！','Tiānqì zhēn hǎo!','What lovely weather!','']],
+13:[['喂，你好！','Wéi, nǐ hǎo!','Hello? (on the phone)','喂 is used to answer the phone.'],
+['你在做什么呢？','Nǐ zài zuò shénme ne?','What are you doing?','在…呢 = happening right now.'],
+['我在看电视呢。','Wǒ zài kàn diànshì ne.','I\'m watching TV.',''],
+['他在学做中国菜呢。','Tā zài xué zuò Zhōngguó cài ne.','He\'s learning to cook Chinese food.',''],
+['你给我打电话吧。','Nǐ gěi wǒ dǎ diànhuà ba.','Give me a call.','给 + person + 打电话.'],
+['我一会儿给你打电话。','Wǒ yíhuìr gěi nǐ dǎ diànhuà.','I\'ll call you in a moment.',''],
+['你的电话号码是多少？','Nǐ de diànhuà hàomǎ shì duōshao?','What\'s your phone number?',''],
+['我在等你。','Wǒ zài děng nǐ.','I\'m waiting for you.',''],
+['请等一下。','Qǐng děng yíxià.','Please wait a moment.',''],
+['他在睡觉。','Tā zài shuì jiào.','He\'s sleeping.','']],
+14:[['你买了什么？','Nǐ mǎile shénme?','What did you buy?','了 after the verb = done.'],
+['我买了一些水果。','Wǒ mǎile yìxiē shuǐguǒ.','I bought some fruit.',''],
+['她买了不少衣服。','Tā mǎile bù shǎo yīfu.','She bought quite a lot of clothes.',''],
+['你看见我的书了吗？','Nǐ kànjiàn wǒ de shū le ma?','Did you see my book?',''],
+['我没看见。','Wǒ méi kànjiàn.','I didn\'t see it.','Past negative: 没, no 了.'],
+['你去商店了吗？','Nǐ qù shāngdiàn le ma?','Did you go to the shop?',''],
+['我还没去。','Wǒ hái méi qù.','I haven\'t gone yet.',''],
+['这件衣服很漂亮。','Zhè jiàn yīfu hěn piàoliang.','This piece of clothing is beautiful.','件 counts clothes.'],
+['有大一点儿的吗？','Yǒu dà yìdiǎnr de ma?','Do you have a bigger one?',''],
+['我很喜欢。','Wǒ hěn xǐhuan.','I really like it.','']],
+15:[['你是什么时候来的？','Nǐ shì shénme shíhou lái de?','When did you come?','是…的 asks about details of a past event.'],
+['我是昨天来的。','Wǒ shì zuótiān lái de.','I came yesterday.',''],
+['你是怎么来的？','Nǐ shì zěnme lái de?','How did you get here?',''],
+['我是坐飞机来的。','Wǒ shì zuò fēijī lái de.','I came by plane.',''],
+['我是坐出租车来的。','Wǒ shì zuò chūzūchē lái de.','I came by taxi.',''],
+['你是和谁一起来的？','Nǐ shì hé shéi yìqǐ lái de?','Who did you come with?',''],
+['我们是在学校认识的。','Wǒmen shì zài xuéxiào rènshi de.','We met at school.',''],
+['欢迎来中国！','Huānyíng lái Zhōngguó!','Welcome to China!',''],
+['一路平安！','Yí lù píng\'ān!','Have a safe trip!','Said to someone leaving.'],
+['路上小心。','Lù shang xiǎoxīn.','Take care on the way.','']]
+};
 const DLG={
 1:{s:'In the school corridor',l:[['A','你好！','Nǐ hǎo!','Hello!'],['B','您好！','Nín hǎo!','Hello! (polite)'],['A','对不起！','Duìbuqǐ!','Sorry!'],['B','没关系。','Méi guānxi.',"It's OK."]],
  q:[['B greets A politely with…',['您好','你们好','对不起'],0],['What does B say after "对不起"?',['没关系','你好','谢谢'],0]]},
@@ -552,12 +705,13 @@ const lessonView=l=>{
     <div class="num">${l.n==='C'?'课':l.n}</div>
     <div><h2>${S(l.zh,'han')}</h2><div class="py">${l.py}</div><div class="en">${l.en}</div></div>
     <div class="best">Best score<b>${best!=null?best+'%':'—'}</b></div></section>
-  <div class="tabs scroll" role="tablist">${[['vocab','Vocabulary'],['grammar','Grammar'],...(DLG[l.n]?[['dlg','Dialogue']]:[]),['ex','Exercises'],['write','Writing'],['cards','Flashcards']].map(([k,t])=>`<button role="tab" data-tab="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>
+  <div class="tabs scroll" role="tablist">${[['vocab','Vocabulary'],['grammar','Grammar'],...(DLG[l.n]?[['dlg','Dialogue']]:[]),...(EXP[l.n]?[['exp','Expressions']]:[]),['ex','Exercises'],['write','Writing'],['cards','Flashcards']].map(([k,t])=>`<button role="tab" data-tab="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>
   <div id="pane"></div>`;
   {const ls=$q('#lsel');if(ls)ls.onchange=()=>{location.hash=ls.value}}
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;lessonView(l)});
   const pane=$('#pane');
   if(tab==='vocab')vocab(pane,l);
+  if(tab==='exp')expView(pane,l);
   if(tab==='grammar')grammar(pane,l);
   if(tab==='ex')exMenu(pane,l);
   if(tab==='cards')cards(pane,l.v);
@@ -566,6 +720,16 @@ const lessonView=l=>{
 };
 
 const CU={5:"asking someone's age depends on who they are: 你几岁了？ (a child), 你多大了？ (someone your age), 您多大年纪了？ (an older person).",10:"Chinese names put the family name first: in 王方, 王 (Wáng) is the family name and 方 the given name. Most family names have one character; given names have one or two. People say 王先生 / 张小姐 (Mr. Wang / Miss Zhang), or 王老师 for a teacher.",15:"Chinese people mostly keep in touch by mobile phone and the app 微信 (WeChat), for messages, calls and payments. Phone numbers are read digit by digit."};
+const allE=()=>Object.values(EXP).flat().map(e=>[e[0],e[1],e[2]]);
+const expView=(pane,l)=>{const E=EXP[l.n];
+  pane.innerHTML=`<div class="ctl"><button class="chip" id="ehp">Hide pinyin</button><button class="chip" id="ehm">Hide meaning</button><button class="chip" id="era">▶ Read all</button><button class="chip" id="eqz">Practise these expressions</button></div>
+  <div class="g" id="el">${E.map(e=>`<div class="ex"><span class="z">${S(e[0])}</span><span class="y">${e[1]}</span><span class="e">${esc(e[2])}</span>${e[3]?`<small style="color:var(--soft)">${esc(e[3])}</small>`:''}</div>`).join('')}</div><div id="eq"></div>`;
+  const el=$q('#el');$q('#ehp').onclick=e=>{el.classList.toggle('nopy');e.target.textContent=el.classList.contains('nopy')?'Show pinyin':'Hide pinyin';el.querySelectorAll('.y').forEach(x=>x.style.visibility=el.classList.contains('nopy')?'hidden':'')};
+  $q('#ehm').onclick=e=>{el.classList.toggle('noen');e.target.textContent=el.classList.contains('noen')?'Show meaning':'Hide meaning';el.querySelectorAll('.e,small').forEach(x=>x.style.visibility=el.classList.contains('noen')?'hidden':'')};
+  $q('#era').onclick=()=>{let k=0;const next=()=>{if(k>=E.length)return;const t=E[k++][0];say(t,el.querySelectorAll('.ex')[k-1]);setTimeout(next,Math.max(1600,t.length*420))};next()};
+  // quiz: meaning, characters from English, and listening (only when audio exists)
+  const gen=()=>{const pool=[...E.map(e=>[e[0],e[1],e[2]]),...allE()];return sh(E.map(e=>[e[0],e[1],e[2]])).map(v=>{const ks=['mean','rev'].concat(AU[v[0]]?['listen']:[]);const q=mc(ks[Math.floor(Math.random()*ks.length)],v,pool);q.tag='Expressions · '+q.tag;return q})};
+  $q('#eqz').onclick=()=>{run($q('#eq'),gen(),null,gen,{pool:allE()});$q('#eq').scrollIntoView({block:'start'})}};
 const vocab=(pane,l)=>{
   pane.innerHTML=`<div class="ctl"><button class="chip" id="hpy">Hide pinyin</button><button class="chip" id="hm">Hide meaning</button><button class="chip" id="ra">▶ Read all words</button><button class="chip" id="tcb">Tone curves</button></div>
   <div class="vgrid" id="vg">${l.v.map(v=>`<div class="vc" data-say="${v[0]}">${pic(v[0])||'<div class="nopic"></div>'}<div class="h han zh">${v[0]}</div><div class="p">${v[1]}</div><div class="m">${v[2]}</div><div class="cv">${curves(v[1])}</div></div>`).join('')}</div>
