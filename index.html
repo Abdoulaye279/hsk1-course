@@ -1109,7 +1109,7 @@ const applyFixes=t=>{let r=t;RULES.forEach(([re,to])=>{re.lastIndex=0;r=r.replac
 const notesView=()=>{
   const N=store.notes=store.notes||[];let curId=store.ncur&&N.find(n=>n.id===store.ncur)?store.ncur:(N[0]||{}).id;
   app.innerHTML=`<section class="hero" style="padding-bottom:18px"><div class="num">${S('笔','han')}</div><div><h2>${S('笔记','han')}</h2><div class="py">bǐjì</div><div class="en">Class notes: type pinyin, get tone marks and characters</div></div><div class="best">Notes<b>${N.length}</b></div></section>
-  <details class="g how" open><summary><b>How to type: full guide</b></summary>
+  <details class="g how" id="how" ${store.how===false?'':'open'}><summary><b>How to type: full guide</b></summary>
    <h4>1. Tones with numbers</h4>
    <ul><li>Type the syllable, then its tone number: <code>ma1</code> → mā, <code>ma2</code> → má, <code>ma3</code> → mǎ, <code>ma4</code> → mà.</li>
    <li>Neutral tone: no number, or <code>5</code>: <code>ma</code> / <code>ma5</code> → ma. Example: <code>xie4xie</code> → xièxie.</li>
@@ -1189,6 +1189,7 @@ const notesView=()=>{
   loadFD(()=>{PYW=null;pv();showC();fixes();$('#fdst').textContent='Full dictionary loaded: about 84,000 words.'});
   app.querySelectorAll('[data-pu]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();const c=tx.selectionStart,v=tx.value;tx.value=v.slice(0,c)+b.dataset.pu+v.slice(tx.selectionEnd);tx.setSelectionRange(c+b.dataset.pu.length,c+b.dataset.pu.length);if(/[。？！]/.test(b.dataset.pu))autoFix();persist();tx.focus();fixes()});
   $('#nam').onchange=e=>{store.nam=e.target.checked;save()};
+  $('#how').ontoggle=e=>{store.how=e.target.open;save()};
   $('#nac').onchange=e=>{store.nac=e.target.checked;save()};
   $('#ncp').onclick=async e=>{try{await navigator.clipboard.writeText((ti.value?ti.value+'\n\n':'')+tx.value);e.target.textContent='Copied!'}catch(err){tx.select();st.textContent='Press Ctrl+C to copy.'}};
   $('#nsp').onclick=()=>{const zh=(tx.value.match(/[一-鿿，。？！]+/g)||[]).join('，');if(zh)tts(zh,tx)};
